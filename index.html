@@ -338,14 +338,16 @@
       display: flex;
       align-items: flex-end;
       gap: 8px;
-      max-width: 100%;
+      width: 100%;
     }
 
     .msg-row.mine {
+      flex-direction: row;
       justify-content: flex-end;
     }
 
     .msg-row.theirs {
+      flex-direction: row;
       justify-content: flex-start;
     }
 
@@ -406,13 +408,13 @@
 
     .msg.mine {
       background: var(--accent-grad);
-      opacity: 0.9;
+      opacity: 0.92;
       color: #fff;
       border-bottom-right-radius: 6px;
     }
 
     .msg.theirs {
-      background: rgba(20, 22, 30, 0.55);
+      background: rgba(20, 22, 30, 0.58);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.18);
@@ -665,7 +667,7 @@
     const ALLOWED_USERS = ["emerson", "nicole"];
     const SECRET_PASSWORD = "Nicole";
 
-    const REACTION_EMOJIS = ["❤️","🥰","😘", "😆", "😮", "😢", "😠", "👍"];
+    const REACTION_EMOJIS = ["❤️", "🥰", "😘", "😆", "😮", "😢", "😠", "👍"];
 
     const THEMES = {
       messenger: { label: "Messenger", grad: "linear-gradient(135deg, #0084ff, #a033ff)", icon: "#00b2ff" },
@@ -719,7 +721,7 @@
     }
 
     function normalizeName(name) {
-      return name.trim().toLowerCase();
+      return String(name || "").trim().toLowerCase();
     }
 
     async function hashPassword(text) {
@@ -976,6 +978,8 @@
 
     logoutBtn.addEventListener("click", () => {
       cleanupListeners();
+      currentUser = "";
+      currentUserKey = "";
       currentRoomKey = "";
       lastSenderKey = "";
       chatScreen.style.display = "none";
