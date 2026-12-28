@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mi chat personal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        linear-gradient(135deg, rgba(2, 12, 27, 0.72), rgba(17, 7, 31, 0.72)),
+        url("Emerson.jpg") center / cover no-repeat fixed;
+      color: #e6f1ff;
+      padding: 16px;
+    }
+
+    .glass-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: 20px;
+      box-shadow: 0 0 30px rgba(0, 229, 255, 0.14);
+      overflow: hidden;
+    }
+
+    #login-screen {
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+      background: rgba(2, 12, 27, 0.35);
+    }
+
+    #login-screen h1 {
+      font-size: 1.45rem;
+      color: #00e5ff;
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+    }
+
+    #login-screen p {
+      font-size: 0.85rem;
+      color: #d6e2f5;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: #00e5ff;
+    }
+
+    button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #00e5ff, #039dfc);
+      color: #020c1b;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.5);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .status-msg {
+      font-size: 0.8rem;
+      color: #ff6b9d;
+      min-height: 18px;
+    }
+
+    #chat-screen {
+      display: none;
+      flex-direction: column;
+      height: 82vh;
+      max-height: 680px;
+    }
+
+    .chat-header {
+      padding: 14px 18px;
+      background: rgba(0, 0, 0, 0.4);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-header h2 {
+      font-size: 1rem;
+      color: #00e5ff;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .room-badge {
+      font-size: 0.75rem;
+      color: #ff0055;
+      background: rgba(255, 0, 85, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 0, 85, 0.4);
+    }
+
+    .logout-btn {
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e6f1ff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    #messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(2, 12, 27, 0.25);
+    }
+
+    .msg {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .msg.mine {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.32), rgba(3, 157, 252, 0.32));
+      border: 1px solid rgba(0, 229, 255, 0.5);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.theirs {
+      align-self: flex-start;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-meta {
+      font-size: 0.7rem;
+      color: #b8c7dc;
+      margin-bottom: 3px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.4);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .chat-form button {
+      padding: 0 18px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glass-card">
+    <div id="login-screen">
+      <h1>MENSAJERÍA DE PEQUEÑO</h1>
+      <p>Acceso exclusivo: completa tu nombre, el código de sala y la contraseña.</p>
+      <input type="text" id="username-input" placeholder="Tu nombre" maxlength="20" />
+      <input type="text" id="room-input" placeholder="Código de sala secreta" maxlength="30" />
+      <input type="password" id="password-input" placeholder="Contraseña secreta" maxlength="40" />
+      <button id="join-btn" type="button">Entrar al chat</button>
+      <div class="status-msg" id="login-status"></div>
+    </div>
+
+    <div id="chat-screen">
+      <div class="chat-header">
+        <h2>Conversación</h2>
+        <div class="header-actions">
+          <span class="room-badge" id="room-label">Sala</span>
+          <button class="logout-btn" id="logout-btn" type="button">Salir</button>
+        </div>
+      </div>
+      <div id="messages"></div>
+      <form class="chat-form" id="chat-form">
+        <input type="text" id="message-input" placeholder="Escribe un mensaje..." autocomplete="off" />
+        <button type="submit" id="send-btn">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      push,
+      onChildAdded,
+      off
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAA1-EKlVWnAsidV6XQGSSQFckX8XqocVg",
+      authDomain: "mi-chat-af9ae.firebaseapp.com",
+      databaseURL: "https://mi-chat-af9ae-default-rtdb.firebaseio.com",
+      projectId: "mi-chat-af9ae",
+      storageBucket: "mi-chat-af9ae.firebasestorage.app",
+      messagingSenderId: "432064680378",
+      appId: "1:432064680378:web:c757ad0387cbbcfef6cd83",
+      measurementId: "G-LC2G43QP8Z"
+    };
+
+    // ACCESO EXCLUSIVO
+    const ALLOWED_ROOM = "51";
+    const ALLOWED_USERS = ["emerson", "nicole"];
+    const SECRET_PASSWORD = "Nicole";
+
+    const isConfigMissing = String(firebaseConfig.apiKey).startsWith("TU_");
+
+    let db = null;
+    if (!isConfigMissing) {
+      const app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
+    }
+
+    const loginScreen = document.getElementById("login-screen");
+    const chatScreen = document.getElementById("chat-screen");
+    const loginStatus = document.getElementById("login-status");
+    const usernameInput = document.getElementById("username-input");
+    const roomInput = document.getElementById("room-input");
+    const passwordInput = document.getElementById("password-input");
+    const joinBtn = document.getElementById("join-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+    const roomLabel = document.getElementById("room-label");
+    const messagesDiv = document.getElementById("messages");
+    const chatForm = document.getElementById("chat-form");
+    const messageInput = document.getElementById("message-input");
+    const sendBtn = document.getElementById("send-btn");
+
+    let currentUser = "";
+    let currentUserKey = "";
+    let messagesRef = null;
+    let unsubscribeChild = null;
+
+    function sanitizeRoom(code) {
+      return code.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    }
+
+    function normalizeName(name) {
+      return name.trim().toLowerCase();
+    }
+
+    async function hashPassword(text) {
+      const data = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("")
+        .slice(0, 16);
+    }
+
+    function setStatus(msg) {
+      loginStatus.textContent = msg;
+    }
+
+    function appendMessage(data) {
+      if (!data || !data.text) return;
+
+      const isMine = normalizeName(data.sender) === currentUserKey;
+      const msgEl = document.createElement("div");
+      msgEl.className = `msg ${isMine ? "mine" : "theirs"}`;
+
+      const metaEl = document.createElement("div");
+      metaEl.className = "msg-meta";
+      const time = data.timestamp
+        ? new Date(data.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        : "";
+      metaEl.textContent = `${data.sender}${time ? " • " + time : ""}`;
+
+      const textEl = document.createElement("div");
+      textEl.textContent = data.text;
+
+      msgEl.appendChild(metaEl);
+      msgEl.appendChild(textEl);
+      messagesDiv.appendChild(msgEl);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    joinBtn.addEventListener("click", async () => {
+      setStatus("");
+
+      if (!db) {
+        setStatus("Falta poner tu apiKey real en firebaseConfig.");
+        return;
+      }
+
+      const rawName = usernameInput.value.trim();
+      const userKey = normalizeName(rawName);
+      const room = sanitizeRoom(roomInput.value);
+      const pass = passwordInput.value;
+
+      if (!rawName || !room || !pass) {
+        setStatus("Completa nombre, código de sala y contraseña.");
+        return;
+      }
+      if (room !== sanitizeRoom(ALLOWED_ROOM)) {
+        setStatus("Código de sala incorrecto.");
+        return;
+      }
+      if (!ALLOWED_USERS.includes(userKey)) {
+        setStatus("Usuario no autorizado.");
+        return;
+      }
+      if (pass !== SECRET_PASSWORD) {
+        setStatus("Contraseña incorrecta.");
+        return;
+      }
+
+      const roomKey = await hashPassword(`${room}:${pass}`);
+      currentUser = rawName;
+      currentUserKey = userKey;
+      roomLabel.textContent = `Sala: ${room}`;
+
+      messagesDiv.innerHTML = "";
+      if (messagesRef && unsubscribeChild) {
+        off(messagesRef, "child_added", unsubscribeChild);
+      }
+
+      loginScreen.style.display = "none";
+      chatScreen.style.display = "flex";
+      messageInput.focus();
+
+      messagesRef = ref(db, `salas/${roomKey}/mensajes`);
+      unsubscribeChild = onChildAdded(
+        messagesRef,
+        (snapshot) => appendMessage(snapshot.val()),
+        (err) => {
+          console.error(err);
+          appendMessage({
+            sender: "Sistema",
+            text: "No se pudieron leer mensajes (revisa las reglas de Firebase Database).",
+            timestamp: Date.now()
+          });
+        }
+      );
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      if (messagesRef && unsubscribeChild) {
+        off(messagesRef, "child_added", unsubscribeChild);
+      }
+      messagesRef = null;
+      unsubscribeChild = null;
+      chatScreen.style.display = "none";
+      loginScreen.style.display = "flex";
+      passwordInput.value = "";
+      setStatus("");
+    });
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text || !messagesRef) return;
+
+      sendBtn.disabled = true;
+      try {
+        await push(messagesRef, {
+          sender: currentUser,
+          text,
+          timestamp: Date.now()
+        });
+        messageInput.value = "";
+        messageInput.focus();
+      } catch (err) {
+        console.error(err);
+        alert("Error al enviar. Revisa tu conexión o las reglas de Firebase.");
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
