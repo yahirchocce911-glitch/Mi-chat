@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Messenger — Mi Chat Personal</title>
+  <title>HUNTER— Mi Chat</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -482,7 +482,7 @@
       margin-bottom: 4px;
     }
 
-    /* ---------- REACCIONES + ELIMINAR ---------- */
+    /* ---------- REACCIONES + EDITAR + ELIMINAR ---------- */
     .reaction-picker {
       display: none;
       position: absolute;
@@ -529,17 +529,31 @@
       transform: scale(1.25);
     }
 
+    .edit-msg-btn,
     .delete-msg-btn {
       margin-left: 4px;
       padding: 3px 8px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 82, 128, 0.5);
-      background: rgba(255, 82, 128, 0.2);
-      color: #ffd1dc;
       font-size: 0.68rem;
       font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    .edit-msg-btn {
+      border: 1px solid rgba(0, 229, 255, 0.5);
+      background: rgba(0, 229, 255, 0.18);
+      color: #c8f7ff;
+    }
+
+    .edit-msg-btn:hover {
+      background: rgba(0, 229, 255, 0.36);
+    }
+
+    .delete-msg-btn {
+      border: 1px solid rgba(255, 82, 128, 0.5);
+      background: rgba(255, 82, 128, 0.2);
+      color: #ffd1dc;
     }
 
     .delete-msg-btn:hover {
@@ -569,7 +583,29 @@
       margin: 3px 6px 0;
     }
 
-    /* ---------- VISTA PREVIA DE IMAGEN ---------- */
+    /* ---------- BARRA DE EDICIÓN / VISTA PREVIA ---------- */
+    .edit-banner-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(0, 229, 255, 0.14);
+      border-top: 1px solid rgba(0, 229, 255, 0.28);
+      font-size: 0.76rem;
+      color: #d6f9ff;
+    }
+
+    .edit-banner-bar.show {
+      display: flex;
+    }
+
+    .edit-banner-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
     .image-preview-bar {
       display: none;
       align-items: center;
@@ -720,6 +756,11 @@
 
       <div id="messages"></div>
 
+      <div class="edit-banner-bar" id="edit-banner-bar">
+        <span class="edit-banner-text" id="edit-banner-text">Editando mensaje...</span>
+        <button type="button" class="clear-preview-btn" id="cancel-edit-btn">Cancelar</button>
+      </div>
+
       <div class="image-preview-bar" id="image-preview-bar">
         <img id="image-preview-img" alt="Vista previa" />
         <span id="image-preview-name">Imagen lista</span>
@@ -753,6 +794,7 @@
       ref,
       push,
       set,
+      update,
       remove,
       onChildAdded,
       onChildChanged,
@@ -776,7 +818,7 @@
     const ALLOWED_USERS = ["emerson", "nicole"];
     const SECRET_PASSWORD = "Nicole";
 
-    const REACTION_EMOJIS = ["❤️", "🥰", "😘", "😆", "😮", "😢", "😠", "👍"];
+    const REACTION_EMOJIS = ["❤️", "🥰", "😘","🤣","🥵", "😆", "😮", "😢", "😠", "👍"];
 
     const THEMES = {
       messenger: { label: "Messenger", grad: "linear-gradient(135deg, #0084ff, #a033ff)", icon: "#00b2ff" },
@@ -809,6 +851,9 @@
     const imagePreviewImg = document.getElementById("image-preview-img");
     const imagePreviewName = document.getElementById("image-preview-name");
     const clearPreviewBtn = document.getElementById("clear-preview-btn");
+    const editBannerBar = document.getElementById("edit-banner-bar");
+    const editBannerText = document.getElementById("edit-banner-text");
+    const cancelEditBtn = document.getElementById("cancel-edit-btn");
     const sendBtn = document.getElementById("send-btn");
     const likeIcon = document.getElementById("like-icon");
     const sendIcon = document.getElementById("send-icon");
@@ -820,6 +865,7 @@
     let currentUserKey = "";
     let currentRoomKey = "";
     let pendingImageData = "";
+    let editingMsgId = null;
     let messagesRef = null;
     let themeRef = null;
     let unsubscribeAdded = null;
@@ -888,12 +934,37 @@
     });
 
     function updateActionIcon() {
-      const hasContent = messageInput.value.trim().length > 0 || Boolean(pendingImageData);
+      const hasContent =
+        Boolean(editingMsgId) ||
+        messageInput.value.trim().length > 0 ||
+        Boolean(pendingImageData);
       likeIcon.style.display = hasContent ? "none" : "block";
       sendIcon.style.display = hasContent ? "block" : "none";
+      sendBtn.title = editingMsgId ? "Guardar edición" : "Enviar";
     }
 
     messageInput.addEventListener("input", updateActionIcon);
+
+    function startEditMode(msgId, currentText) {
+      clearImagePreview();
+      editingMsgId = msgId;
+      messageInput.value = currentText || "";
+      editBannerText.textContent = `Editando: "${(currentText || "").slice(0, 32)}${(currentText || "").length > 32 ? "..." : ""}"`;
+      editBannerBar.classList.add("show");
+      imageBtn.disabled = true;
+      updateActionIcon();
+      messageInput.focus();
+    }
+
+    function cancelEditMode() {
+      editingMsgId = null;
+      editBannerBar.classList.remove("show");
+      messageInput.value = "";
+      imageBtn.disabled = false;
+      updateActionIcon();
+    }
+
+    cancelEditBtn.addEventListener("click", cancelEditMode);
 
     function clearImagePreview() {
       pendingImageData = "";
@@ -932,6 +1003,7 @@
       const file = imageInput.files && imageInput.files[0];
       if (!file) return;
       try {
+        if (editingMsgId) cancelEditMode();
         pendingImageData = await compressImageFile(file);
         imagePreviewImg.src = pendingImageData;
         imagePreviewName.textContent = file.name.slice(0, 26);
@@ -958,6 +1030,15 @@
       });
     }
 
+    function formatTimeLabel(data) {
+      if (!data.timestamp) return "";
+      const base = new Date(data.timestamp).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      return data.edited ? `${base} • editado` : base;
+    }
+
     function appendMessage(msgId, data) {
       if (!data || (!data.text && !data.imageData)) return;
 
@@ -976,6 +1057,7 @@
       const rowEl = document.createElement("div");
       rowEl.className = `msg-row ${isMine ? "mine" : "theirs"}`;
       if (msgId) rowEl.dataset.msgId = msgId;
+      rowEl.dataset.text = data.text || "";
 
       const avatarEl = document.createElement("div");
       avatarEl.className = "mini-avatar";
@@ -1018,6 +1100,17 @@
       });
 
       if (isMine && msgId) {
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "edit-msg-btn";
+        editBtn.textContent = "Editar";
+        editBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          wrapEl.classList.remove("show-picker");
+          startEditMode(msgId, rowEl.dataset.text || "");
+        });
+        pickerEl.appendChild(editBtn);
+
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "delete-msg-btn";
@@ -1026,6 +1119,7 @@
           e.stopPropagation();
           wrapEl.classList.remove("show-picker");
           if (!currentRoomKey) return;
+          if (editingMsgId === msgId) cancelEditMode();
           try {
             await remove(ref(db, `salas/${currentRoomKey}/mensajes/${msgId}`));
           } catch (err) {
@@ -1051,6 +1145,7 @@
 
       if (data.text) {
         const textSpan = document.createElement("span");
+        textSpan.className = "msg-text";
         textSpan.textContent = data.text;
         msgEl.appendChild(textSpan);
       }
@@ -1074,10 +1169,7 @@
       if (data.timestamp) {
         const timeEl = document.createElement("div");
         timeEl.className = "msg-time";
-        timeEl.textContent = new Date(data.timestamp).toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit"
-        });
+        timeEl.textContent = formatTimeLabel(data);
         wrapEl.appendChild(timeEl);
       }
 
@@ -1134,6 +1226,7 @@
       roomLabel.textContent = `Activo(a) ahora • Sala ${room}`;
 
       messagesDiv.innerHTML = "";
+      cancelEditMode();
       clearImagePreview();
       cleanupListeners();
 
@@ -1166,13 +1259,40 @@
         const data = snapshot.val();
         const rowEl = messagesDiv.querySelector(`.msg-row[data-msg-id="${msgId}"]`);
         if (!rowEl || !data) return;
+
+        rowEl.dataset.text = data.text || "";
         rowEl.dataset.myReaction = (data.reacciones && data.reacciones[currentUserKey]) || "";
+
+        const msgEl = rowEl.querySelector(".msg");
+        if (msgEl) {
+          const isLike = !data.imageData && data.text === "👍";
+          msgEl.classList.toggle("like-only", isLike);
+
+          let textSpan = msgEl.querySelector(".msg-text");
+          if (data.text) {
+            if (!textSpan) {
+              textSpan = document.createElement("span");
+              textSpan.className = "msg-text";
+              msgEl.appendChild(textSpan);
+            }
+            textSpan.textContent = data.text;
+          } else if (textSpan) {
+            textSpan.remove();
+          }
+        }
+
+        const timeEl = rowEl.querySelector(".msg-time");
+        if (timeEl && data.timestamp) {
+          timeEl.textContent = formatTimeLabel(data);
+        }
+
         const barEl = rowEl.querySelector(".reactions-bar");
         if (barEl) renderReactions(barEl, data.reacciones);
       });
 
       unsubscribeRemoved = onChildRemoved(messagesRef, (snapshot) => {
         const msgId = snapshot.key;
+        if (editingMsgId === msgId) cancelEditMode();
         const rowEl = messagesDiv.querySelector(`.msg-row[data-msg-id="${msgId}"]`);
         if (rowEl) rowEl.remove();
       });
@@ -1180,6 +1300,7 @@
 
     logoutBtn.addEventListener("click", () => {
       cleanupListeners();
+      cancelEditMode();
       clearImagePreview();
       currentUser = "";
       currentUserKey = "";
@@ -1193,9 +1314,32 @@
 
     chatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!messagesRef) return;
+      if (!messagesRef || !currentRoomKey) return;
 
       const typed = messageInput.value.trim();
+
+      if (editingMsgId) {
+        if (!typed) {
+          cancelEditMode();
+          return;
+        }
+        sendBtn.disabled = true;
+        try {
+          await update(ref(db, `salas/${currentRoomKey}/mensajes/${editingMsgId}`), {
+            text: typed,
+            edited: true
+          });
+          cancelEditMode();
+          messageInput.focus();
+        } catch (err) {
+          console.error(err);
+          alert("No se pudo editar el mensaje.");
+        } finally {
+          sendBtn.disabled = false;
+        }
+        return;
+      }
+
       const hasImg = Boolean(pendingImageData);
       const text = hasImg ? typed : (typed || "👍");
 
