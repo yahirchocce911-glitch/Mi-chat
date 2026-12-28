@@ -414,11 +414,11 @@
     }
 
     .msg.theirs {
-      background: rgba(20, 22, 30, 0.58);
+      background: rgba(42, 44, 54, 0.78);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f2f4f8;
       border-bottom-left-radius: 6px;
     }
 
@@ -503,9 +503,9 @@
 
     .msg-time {
       font-size: 0.65rem;
-      color: rgba(255, 255, 255, 0.75);
+      color: rgba(255, 255, 255, 0.65);
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-      margin: 2px 6px 0;
+      margin: 3px 6px 0;
     }
 
     /* ---------- INPUT BAR ---------- */
@@ -812,15 +812,15 @@
 
       const senderKey = normalizeName(data.sender);
       const isMine = senderKey === currentUserKey;
-      const isGrouped = senderKey === lastSenderKey;
+      const isGrouped = false;
 
       const rowEl = document.createElement("div");
-      rowEl.className = `msg-row ${isMine ? "mine" : "theirs"}${isGrouped ? " grouped" : ""}`;
+      rowEl.className = `msg-row ${isMine ? "mine" : "theirs"}`;
       if (msgId) rowEl.dataset.msgId = msgId;
 
       if (!isMine) {
         const avatarEl = document.createElement("div");
-        avatarEl.className = `mini-avatar${isGrouped ? " hidden" : ""}`;
+        avatarEl.className = "mini-avatar";
         avatarEl.textContent = data.sender.charAt(0).toUpperCase();
         rowEl.appendChild(avatarEl);
       }
@@ -870,7 +870,7 @@
       renderReactions(reactionsBar, data.reacciones);
       wrapEl.appendChild(reactionsBar);
 
-      if (data.timestamp && !isGrouped) {
+      if (data.timestamp) {
         const timeEl = document.createElement("div");
         timeEl.className = "msg-time";
         timeEl.textContent = new Date(data.timestamp).toLocaleTimeString([], {
