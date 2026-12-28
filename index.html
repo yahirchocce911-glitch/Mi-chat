@@ -312,14 +312,14 @@
       border-color: #fff;
     }
 
-    /* ---------- MENSAJES ---------- */
+    /* ---------- MENSAJES (IZQUIERDA ELLA / DERECHA TÚ) ---------- */
     #messages {
       flex: 1;
       padding: 14px 12px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       background: transparent;
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
@@ -335,62 +335,83 @@
     }
 
     .msg-row {
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      align-items: end;
+      column-gap: 8px;
       width: 100%;
     }
 
-    .msg-row.mine {
-      flex-direction: row;
-      justify-content: flex-end;
-    }
-
     .msg-row.theirs {
-      flex-direction: row;
-      justify-content: flex-start;
+      justify-items: start;
     }
 
-    .msg-row.grouped {
-      margin-top: -5px;
+    .msg-row.theirs .mini-avatar {
+      grid-column: 1;
+    }
+
+    .msg-row.theirs .msg-bubble-wrap {
+      grid-column: 2;
+      align-items: flex-start;
+      margin-right: auto;
+    }
+
+    .msg-row.mine {
+      justify-items: end;
+    }
+
+    .msg-row.mine .mini-avatar {
+      display: none;
+    }
+
+    .msg-row.mine .msg-bubble-wrap {
+      grid-column: 1 / -1;
+      align-items: flex-end;
+      margin-left: auto;
+    }
+
+    .msg-sender-label {
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      margin: 0 6px 3px;
+      opacity: 0.88;
+    }
+
+    .msg-row.theirs .msg-sender-label {
+      color: #8be9ff;
+    }
+
+    .msg-row.mine .msg-sender-label {
+      color: #f3b8ff;
     }
 
     .mini-avatar {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      background: var(--accent-grad);
+      background: rgba(42, 44, 54, 0.92);
+      border: 1px solid rgba(0, 229, 255, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 600;
       color: #fff;
       text-transform: uppercase;
       flex-shrink: 0;
     }
 
-    .mini-avatar.hidden {
-      visibility: hidden;
-    }
-
     .msg-bubble-wrap {
       display: flex;
       flex-direction: column;
-      max-width: 74%;
+      max-width: 78%;
       position: relative;
-    }
-
-    .msg-row.mine .msg-bubble-wrap {
-      align-items: flex-end;
-    }
-
-    .msg-row.theirs .msg-bubble-wrap {
-      align-items: flex-start;
     }
 
     .msg {
       padding: 9px 14px;
+      min-width: 40px;
       border-radius: 18px;
       font-size: 0.9rem;
       line-height: 1.38;
@@ -399,7 +420,15 @@
       user-select: none;
       position: relative;
       transition: transform 0.12s;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .msg.mine,
+    .msg.theirs {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
     }
 
     .msg:active {
@@ -408,22 +437,23 @@
 
     .msg.mine {
       background: var(--accent-grad);
-      opacity: 0.92;
       color: #fff;
-      border-bottom-right-radius: 6px;
+      border-bottom-right-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
     .msg.theirs {
-      background: rgba(42, 44, 54, 0.78);
+      background: rgba(34, 38, 50, 0.9);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(0, 229, 255, 0.28);
       color: #f2f4f8;
-      border-bottom-left-radius: 6px;
+      border-bottom-left-radius: 5px;
     }
 
     .msg.system {
-      align-self: center;
+      grid-column: 1 / -1;
+      justify-self: center;
       background: rgba(255, 82, 128, 0.22);
       color: #ffd1dc;
       font-size: 0.78rem;
@@ -441,12 +471,24 @@
       line-height: 1.1;
     }
 
-    /* ---------- REACCIONES ---------- */
+    .msg-img {
+      max-width: 220px;
+      max-height: 260px;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      display: block;
+      object-fit: cover;
+      margin-bottom: 4px;
+    }
+
+    /* ---------- REACCIONES + ELIMINAR ---------- */
     .reaction-picker {
       display: none;
       position: absolute;
       bottom: calc(100% + 6px);
-      background: rgba(24, 26, 34, 0.85);
+      align-items: center;
+      background: rgba(24, 26, 34, 0.95);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.22);
@@ -455,6 +497,9 @@
       gap: 4px;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
       z-index: 25;
+      flex-wrap: nowrap;
+      max-width: 96vw;
+      overflow-x: auto;
     }
 
     .msg-row.mine .reaction-picker {
@@ -472,29 +517,45 @@
     .reaction-option {
       background: transparent;
       border: none;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       padding: 2px 4px;
       cursor: pointer;
       border-radius: 50%;
       transition: transform 0.12s;
+      flex-shrink: 0;
     }
 
     .reaction-option:hover {
-      transform: scale(1.28);
+      transform: scale(1.25);
+    }
+
+    .delete-msg-btn {
+      margin-left: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 82, 128, 0.5);
+      background: rgba(255, 82, 128, 0.2);
+      color: #ffd1dc;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .delete-msg-btn:hover {
+      background: rgba(255, 82, 128, 0.42);
     }
 
     .reactions-bar {
       display: flex;
       gap: 4px;
-      margin-top: -6px;
-      padding: 2px 6px;
+      margin-top: 4px;
+      padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(20, 22, 30, 0.78);
+      background: rgba(20, 22, 30, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.22);
       font-size: 0.72rem;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-      position: relative;
-      z-index: 2;
     }
 
     .reactions-bar:empty {
@@ -508,19 +569,55 @@
       margin: 3px 6px 0;
     }
 
+    /* ---------- VISTA PREVIA DE IMAGEN ---------- */
+    .image-preview-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(0, 0, 0, 0.32);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.76rem;
+      color: #e4e6eb;
+    }
+
+    .image-preview-bar.show {
+      display: flex;
+    }
+
+    .image-preview-bar img {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .clear-preview-btn {
+      margin-left: auto;
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
     /* ---------- INPUT BAR ---------- */
     .chat-form {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       padding: 10px 12px;
       background: rgba(0, 0, 0, 0.24);
       border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
 
-    .chat-form input {
+    .chat-form input[type="text"] {
       flex: 1;
-      padding: 10px 16px;
+      min-width: 0;
+      padding: 10px 14px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.24);
       background: rgba(0, 0, 0, 0.28);
@@ -530,11 +627,11 @@
       transition: background 0.2s, border-color 0.2s;
     }
 
-    .chat-form input::placeholder {
+    .chat-form input[type="text"]::placeholder {
       color: rgba(255, 255, 255, 0.72);
     }
 
-    .chat-form input:focus {
+    .chat-form input[type="text"]:focus {
       background: rgba(0, 0, 0, 0.4);
       border-color: var(--icon-color);
     }
@@ -585,7 +682,7 @@
           <path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.13.26.35.27.57l.05 1.78c.04.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7S17.64 2 12 2zm5.89 7.46-2.93 4.67c-.47.74-1.47.92-2.17.4l-2.34-1.75c-.21-.16-.5-.16-.72 0l-3.16 2.4c-.42.32-.97-.18-.69-.63l2.93-4.67c.47-.74 1.47-.92 2.17-.4l2.34 1.75c.21.16.5.16.72 0l3.16-2.4c.42-.32.97.18.69.63z"/>
         </svg>
       </div>
-      <h1>MENSAJERÍA  BY PEQUEÑO</h1>
+      <h1>MENSAJERÍA BY PEQUEÑO</h1>
       <p>Acceso exclusivo: completa tu nombre, el código de sala y la contraseña.</p>
       <input type="text" id="username-input" placeholder="Tu nombre" maxlength="20" />
       <input type="text" id="room-input" placeholder="Código de sala secreta" maxlength="30" />
@@ -616,7 +713,6 @@
         </div>
       </div>
 
-      <!-- SELECTOR DE TEMAS -->
       <div class="theme-panel" id="theme-panel">
         <div class="theme-panel-title">Tema del chat</div>
         <div class="theme-swatches" id="theme-swatches"></div>
@@ -624,7 +720,19 @@
 
       <div id="messages"></div>
 
+      <div class="image-preview-bar" id="image-preview-bar">
+        <img id="image-preview-img" alt="Vista previa" />
+        <span id="image-preview-name">Imagen lista</span>
+        <button type="button" class="clear-preview-btn" id="clear-preview-btn">Quitar</button>
+      </div>
+
       <form class="chat-form" id="chat-form">
+        <input type="file" id="image-input" accept="image/*" style="display: none;" />
+        <button type="button" class="send-action-btn" id="image-btn" title="Subir imagen">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+          </svg>
+        </button>
         <input type="text" id="message-input" placeholder="Mensaje" autocomplete="off" />
         <button type="submit" class="send-action-btn" id="send-btn" title="Enviar">
           <svg id="like-icon" viewBox="0 0 24 24">
@@ -645,8 +753,10 @@
       ref,
       push,
       set,
+      remove,
       onChildAdded,
       onChildChanged,
+      onChildRemoved,
       onValue,
       off
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -662,7 +772,6 @@
       measurementId: "G-LC2G43QP8Z"
     };
 
-    // ACCESO EXCLUSIVO
     const ALLOWED_ROOM = "51";
     const ALLOWED_USERS = ["emerson", "nicole"];
     const SECRET_PASSWORD = "Nicole";
@@ -677,12 +786,8 @@
       sunset:    { label: "Atardecer", grad: "linear-gradient(135deg, #ff512f, #dd2476)", icon: "#ff6a4d" }
     };
 
-    const isConfigMissing = String(firebaseConfig.apiKey).startsWith("TU_");
-    let db = null;
-    if (!isConfigMissing) {
-      const app = initializeApp(firebaseConfig);
-      db = getDatabase(app);
-    }
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
 
     const loginScreen = document.getElementById("login-screen");
     const chatScreen = document.getElementById("chat-screen");
@@ -698,6 +803,12 @@
     const messagesDiv = document.getElementById("messages");
     const chatForm = document.getElementById("chat-form");
     const messageInput = document.getElementById("message-input");
+    const imageBtn = document.getElementById("image-btn");
+    const imageInput = document.getElementById("image-input");
+    const imagePreviewBar = document.getElementById("image-preview-bar");
+    const imagePreviewImg = document.getElementById("image-preview-img");
+    const imagePreviewName = document.getElementById("image-preview-name");
+    const clearPreviewBtn = document.getElementById("clear-preview-btn");
     const sendBtn = document.getElementById("send-btn");
     const likeIcon = document.getElementById("like-icon");
     const sendIcon = document.getElementById("send-icon");
@@ -707,12 +818,13 @@
 
     let currentUser = "";
     let currentUserKey = "";
-    let lastSenderKey = "";
     let currentRoomKey = "";
+    let pendingImageData = "";
     let messagesRef = null;
     let themeRef = null;
     let unsubscribeAdded = null;
     let unsubscribeChanged = null;
+    let unsubscribeRemoved = null;
     let unsubscribeTheme = null;
     let activeThemeId = "messenger";
 
@@ -776,12 +888,61 @@
     });
 
     function updateActionIcon() {
-      const hasText = messageInput.value.trim().length > 0;
-      likeIcon.style.display = hasText ? "none" : "block";
-      sendIcon.style.display = hasText ? "block" : "none";
+      const hasContent = messageInput.value.trim().length > 0 || Boolean(pendingImageData);
+      likeIcon.style.display = hasContent ? "none" : "block";
+      sendIcon.style.display = hasContent ? "block" : "none";
     }
 
     messageInput.addEventListener("input", updateActionIcon);
+
+    function clearImagePreview() {
+      pendingImageData = "";
+      imageInput.value = "";
+      imagePreviewImg.src = "";
+      imagePreviewBar.classList.remove("show");
+      updateActionIcon();
+    }
+
+    clearPreviewBtn.addEventListener("click", clearImagePreview);
+    imageBtn.addEventListener("click", () => imageInput.click());
+
+    function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    imageInput.addEventListener("change", async () => {
+      const file = imageInput.files && imageInput.files[0];
+      if (!file) return;
+      try {
+        pendingImageData = await compressImageFile(file);
+        imagePreviewImg.src = pendingImageData;
+        imagePreviewName.textContent = file.name.slice(0, 26);
+        imagePreviewBar.classList.add("show");
+        updateActionIcon();
+      } catch (err) {
+        console.error(err);
+        alert("No se pudo cargar la imagen.");
+        clearImagePreview();
+      }
+    });
 
     function renderReactions(barEl, reaccionesObj) {
       barEl.innerHTML = "";
@@ -798,7 +959,7 @@
     }
 
     function appendMessage(msgId, data) {
-      if (!data || !data.text) return;
+      if (!data || (!data.text && !data.imageData)) return;
 
       if (data.sender === "Sistema") {
         const sysEl = document.createElement("div");
@@ -806,27 +967,34 @@
         sysEl.textContent = data.text;
         messagesDiv.appendChild(sysEl);
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
-        lastSenderKey = "";
         return;
       }
 
       const senderKey = normalizeName(data.sender);
       const isMine = senderKey === currentUserKey;
-      const isGrouped = false;
 
       const rowEl = document.createElement("div");
       rowEl.className = `msg-row ${isMine ? "mine" : "theirs"}`;
       if (msgId) rowEl.dataset.msgId = msgId;
 
-      if (!isMine) {
-        const avatarEl = document.createElement("div");
-        avatarEl.className = "mini-avatar";
-        avatarEl.textContent = data.sender.charAt(0).toUpperCase();
-        rowEl.appendChild(avatarEl);
-      }
+      const avatarEl = document.createElement("div");
+      avatarEl.className = "mini-avatar";
+      avatarEl.textContent = (data.sender || "?").charAt(0).toUpperCase();
+      rowEl.appendChild(avatarEl);
 
       const wrapEl = document.createElement("div");
       wrapEl.className = "msg-bubble-wrap";
+
+      const senderLabel = document.createElement("div");
+      senderLabel.className = "msg-sender-label";
+      const displayName =
+        senderKey === "emerson"
+          ? "Emerson"
+          : senderKey === "nicole"
+            ? "Nicole"
+            : (data.sender || "Usuario");
+      senderLabel.textContent = displayName;
+      wrapEl.appendChild(senderLabel);
 
       const pickerEl = document.createElement("div");
       pickerEl.className = "reaction-picker";
@@ -848,12 +1016,45 @@
         });
         pickerEl.appendChild(btn);
       });
+
+      if (isMine && msgId) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "delete-msg-btn";
+        delBtn.textContent = "Eliminar";
+        delBtn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          wrapEl.classList.remove("show-picker");
+          if (!currentRoomKey) return;
+          try {
+            await remove(ref(db, `salas/${currentRoomKey}/mensajes/${msgId}`));
+          } catch (err) {
+            console.error(err);
+            alert("No se pudo eliminar el mensaje.");
+          }
+        });
+        pickerEl.appendChild(delBtn);
+      }
       wrapEl.appendChild(pickerEl);
 
       const msgEl = document.createElement("div");
-      const isLike = data.text === "👍";
+      const isLike = !data.imageData && data.text === "👍";
       msgEl.className = `msg ${isMine ? "mine" : "theirs"}${isLike ? " like-only" : ""}`;
-      msgEl.textContent = data.text;
+
+      if (data.imageData) {
+        const imgEl = document.createElement("img");
+        imgEl.className = "msg-img";
+        imgEl.src = data.imageData;
+        imgEl.alt = "Imagen enviada";
+        msgEl.appendChild(imgEl);
+      }
+
+      if (data.text) {
+        const textSpan = document.createElement("span");
+        textSpan.textContent = data.text;
+        msgEl.appendChild(textSpan);
+      }
+
       msgEl.addEventListener("click", (e) => {
         e.stopPropagation();
         const wasOpen = wrapEl.classList.contains("show-picker");
@@ -883,28 +1084,23 @@
       rowEl.appendChild(wrapEl);
       messagesDiv.appendChild(rowEl);
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
-      lastSenderKey = senderKey;
     }
 
     function cleanupListeners() {
       if (messagesRef && unsubscribeAdded) off(messagesRef, "child_added", unsubscribeAdded);
       if (messagesRef && unsubscribeChanged) off(messagesRef, "child_changed", unsubscribeChanged);
+      if (messagesRef && unsubscribeRemoved) off(messagesRef, "child_removed", unsubscribeRemoved);
       if (themeRef && unsubscribeTheme) off(themeRef, "value", unsubscribeTheme);
       messagesRef = null;
       themeRef = null;
       unsubscribeAdded = null;
       unsubscribeChanged = null;
+      unsubscribeRemoved = null;
       unsubscribeTheme = null;
     }
 
     joinBtn.addEventListener("click", async () => {
       setStatus("");
-
-      if (!db) {
-        setStatus("Falta poner tu apiKey real en firebaseConfig.");
-        return;
-      }
 
       const rawName = usernameInput.value.trim();
       const userKey = normalizeName(rawName);
@@ -931,7 +1127,6 @@
       currentRoomKey = await hashPassword(`${room}:${pass}`);
       currentUser = rawName;
       currentUserKey = userKey;
-      lastSenderKey = "";
 
       const partner = userKey === "emerson" ? "Nicole" : "Emerson";
       partnerNameEl.textContent = partner;
@@ -939,6 +1134,7 @@
       roomLabel.textContent = `Activo(a) ahora • Sala ${room}`;
 
       messagesDiv.innerHTML = "";
+      clearImagePreview();
       cleanupListeners();
 
       loginScreen.style.display = "none";
@@ -974,14 +1170,20 @@
         const barEl = rowEl.querySelector(".reactions-bar");
         if (barEl) renderReactions(barEl, data.reacciones);
       });
+
+      unsubscribeRemoved = onChildRemoved(messagesRef, (snapshot) => {
+        const msgId = snapshot.key;
+        const rowEl = messagesDiv.querySelector(`.msg-row[data-msg-id="${msgId}"]`);
+        if (rowEl) rowEl.remove();
+      });
     });
 
     logoutBtn.addEventListener("click", () => {
       cleanupListeners();
+      clearImagePreview();
       currentUser = "";
       currentUserKey = "";
       currentRoomKey = "";
-      lastSenderKey = "";
       chatScreen.style.display = "none";
       loginScreen.style.display = "flex";
       passwordInput.value = "";
@@ -994,21 +1196,26 @@
       if (!messagesRef) return;
 
       const typed = messageInput.value.trim();
-      const text = typed || "👍";
+      const hasImg = Boolean(pendingImageData);
+      const text = hasImg ? typed : (typed || "👍");
 
       sendBtn.disabled = true;
       try {
-        await push(messagesRef, {
+        const payload = {
           sender: currentUser,
           text,
           timestamp: Date.now()
-        });
+        };
+        if (hasImg) payload.imageData = pendingImageData;
+
+        await push(messagesRef, payload);
         messageInput.value = "";
+        clearImagePreview();
         updateActionIcon();
         messageInput.focus();
       } catch (err) {
         console.error(err);
-        alert("Error al enviar. Revisa tu conexión o las reglas de Firebase.");
+        alert("Error al enviar (si la imagen es muy pesada o hay problema de red, prueba con otra).");
       } finally {
         sendBtn.disabled = false;
       }
