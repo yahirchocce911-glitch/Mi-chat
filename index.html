@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>mi chat personal</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+  <title>Messenger — Mi Chat Personal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --accent-grad: linear-gradient(135deg, #0084ff, #a033ff);
+      --icon-color: #00e5ff;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -19,213 +24,614 @@
       align-items: center;
       justify-content: center;
       background:
-        linear-gradient(135deg, rgba(2, 12, 27, 0.72), rgba(17, 7, 31, 0.72)),
+        linear-gradient(135deg, rgba(2, 12, 27, 0.32), rgba(17, 7, 31, 0.38)),
         url("Emerson.jpg") center / cover no-repeat fixed;
-      color: #e6f1ff;
-      padding: 16px;
+      color: #f2f4f8;
+      padding: 12px;
     }
 
     .glass-card {
       width: 100%;
       max-width: 440px;
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(0, 229, 255, 0.3);
-      border-radius: 20px;
-      box-shadow: 0 0 30px rgba(0, 229, 255, 0.14);
+      background: rgba(15, 18, 28, 0.26);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 22px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
       overflow: hidden;
+      position: relative;
     }
 
+    /* ---------- LOGIN ---------- */
     #login-screen {
-      padding: 32px 24px;
+      padding: 36px 24px;
       display: flex;
       flex-direction: column;
       gap: 14px;
       text-align: center;
-      background: rgba(2, 12, 27, 0.35);
+      background: transparent;
+    }
+
+    .messenger-logo {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 4px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00b2ff 0%, #006aff 50%, #a033ff 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(0, 106, 255, 0.45);
+    }
+
+    .messenger-logo svg {
+      width: 34px;
+      height: 34px;
+      fill: #fff;
     }
 
     #login-screen h1 {
-      font-size: 1.45rem;
-      color: #00e5ff;
-      text-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+      font-size: 1.35rem;
+      font-weight: 600;
+      background: linear-gradient(90deg, #00e5ff, #a033ff, #ff5280);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     #login-screen p {
-      font-size: 0.85rem;
-      color: #d6e2f5;
+      font-size: 0.83rem;
+      color: #e4e6eb;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+      margin-bottom: 4px;
     }
 
-    input {
+    #login-screen input {
       width: 100%;
-      padding: 12px 14px;
+      padding: 12px 16px;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(0, 0, 0, 0.28);
       color: #fff;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, background 0.2s;
     }
 
-    input:focus {
+    #login-screen input::placeholder {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    #login-screen input:focus {
       border-color: #00e5ff;
+      background: rgba(0, 0, 0, 0.42);
     }
 
-    button {
+    #login-screen button {
+      margin-top: 4px;
       padding: 12px 18px;
       border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #00e5ff, #039dfc);
-      color: #020c1b;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0084ff, #a033ff);
+      color: #fff;
       font-weight: 600;
       font-size: 0.95rem;
       cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.2s;
+      transition: transform 0.15s, opacity 0.2s;
     }
 
-    button:hover {
-      box-shadow: 0 0 16px rgba(0, 229, 255, 0.5);
+    #login-screen button:hover {
+      opacity: 0.92;
       transform: translateY(-1px);
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
     }
 
     .status-msg {
       font-size: 0.8rem;
       color: #ff6b9d;
       min-height: 18px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
     }
 
+    /* ---------- CHAT SCREEN ---------- */
     #chat-screen {
       display: none;
       flex-direction: column;
-      height: 82vh;
-      max-height: 680px;
+      height: 86vh;
+      max-height: 700px;
+      position: relative;
     }
 
     .chat-header {
-      padding: 14px 18px;
-      background: rgba(0, 0, 0, 0.4);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 12px 14px;
+      background: rgba(0, 0, 0, 0.24);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      position: relative;
+      z-index: 20;
     }
 
-    .chat-header h2 {
+    .chat-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
       font-size: 1rem;
-      color: #00e5ff;
+      color: #fff;
+      text-transform: uppercase;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .online-dot {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #31a24c;
+      border: 2px solid rgba(0, 0, 0, 0.6);
+    }
+
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      overflow: hidden;
+    }
+
+    .profile-info h2 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-info span {
+      font-size: 0.72rem;
+      color: #e4e6eb;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 4px;
     }
 
-    .room-badge {
-      font-size: 0.75rem;
-      color: #ff0055;
-      background: rgba(255, 0, 85, 0.16);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 0, 85, 0.4);
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--icon-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
     }
 
     .logout-btn {
       padding: 5px 10px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
+      font-weight: 500;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #e6f1ff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: background 0.15s;
     }
 
+    .logout-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* ---------- PANEL DE TEMAS ---------- */
+    .theme-panel {
+      display: none;
+      position: absolute;
+      top: 62px;
+      right: 12px;
+      background: rgba(18, 20, 28, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 10px 12px;
+      z-index: 30;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .theme-panel.open {
+      display: block;
+    }
+
+    .theme-panel-title {
+      font-size: 0.72rem;
+      color: #e4e6eb;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .theme-swatches {
+      display: flex;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .swatch:hover {
+      transform: scale(1.12);
+    }
+
+    .swatch.active {
+      border-color: #fff;
+    }
+
+    /* ---------- MENSAJES ---------- */
     #messages {
       flex: 1;
-      padding: 16px;
+      padding: 14px 12px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      background: rgba(2, 12, 27, 0.25);
+      background: transparent;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+    }
+
+    #messages::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    #messages::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 100%;
+    }
+
+    .msg-row.mine {
+      justify-content: flex-end;
+    }
+
+    .msg-row.theirs {
+      justify-content: flex-start;
+    }
+
+    .msg-row.grouped {
+      margin-top: -5px;
+    }
+
+    .mini-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #fff;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .mini-avatar.hidden {
+      visibility: hidden;
+    }
+
+    .msg-bubble-wrap {
+      display: flex;
+      flex-direction: column;
+      max-width: 74%;
+      position: relative;
+    }
+
+    .msg-row.mine .msg-bubble-wrap {
+      align-items: flex-end;
+    }
+
+    .msg-row.theirs .msg-bubble-wrap {
+      align-items: flex-start;
     }
 
     .msg {
-      max-width: 80%;
-      padding: 10px 14px;
-      border-radius: 14px;
+      padding: 9px 14px;
+      border-radius: 18px;
       font-size: 0.9rem;
-      line-height: 1.4;
+      line-height: 1.38;
       word-wrap: break-word;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      transition: transform 0.12s;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .msg:active {
+      transform: scale(0.97);
     }
 
     .msg.mine {
-      align-self: flex-end;
-      background: linear-gradient(135deg, rgba(0, 229, 255, 0.32), rgba(3, 157, 252, 0.32));
-      border: 1px solid rgba(0, 229, 255, 0.5);
-      border-bottom-right-radius: 4px;
+      background: var(--accent-grad);
+      opacity: 0.9;
+      color: #fff;
+      border-bottom-right-radius: 6px;
     }
 
     .msg.theirs {
-      align-self: flex-start;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(20, 22, 30, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.18);
-      border-bottom-left-radius: 4px;
+      color: #fff;
+      border-bottom-left-radius: 6px;
     }
 
-    .msg-meta {
-      font-size: 0.7rem;
-      color: #b8c7dc;
-      margin-bottom: 3px;
+    .msg.system {
+      align-self: center;
+      background: rgba(255, 82, 128, 0.22);
+      color: #ffd1dc;
+      font-size: 0.78rem;
+      border-radius: 12px;
+      padding: 6px 12px;
+      cursor: default;
     }
 
+    .msg.like-only {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      font-size: 2rem;
+      padding: 2px 4px;
+      line-height: 1.1;
+    }
+
+    /* ---------- REACCIONES ---------- */
+    .reaction-picker {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 6px);
+      background: rgba(24, 26, 34, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 4px 8px;
+      gap: 4px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      z-index: 25;
+    }
+
+    .msg-row.mine .reaction-picker {
+      right: 0;
+    }
+
+    .msg-row.theirs .reaction-picker {
+      left: 0;
+    }
+
+    .msg-bubble-wrap.show-picker .reaction-picker {
+      display: flex;
+    }
+
+    .reaction-option {
+      background: transparent;
+      border: none;
+      font-size: 1.15rem;
+      padding: 2px 4px;
+      cursor: pointer;
+      border-radius: 50%;
+      transition: transform 0.12s;
+    }
+
+    .reaction-option:hover {
+      transform: scale(1.28);
+    }
+
+    .reactions-bar {
+      display: flex;
+      gap: 4px;
+      margin-top: -6px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(20, 22, 30, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.72rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      position: relative;
+      z-index: 2;
+    }
+
+    .reactions-bar:empty {
+      display: none;
+    }
+
+    .msg-time {
+      font-size: 0.65rem;
+      color: rgba(255, 255, 255, 0.75);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      margin: 2px 6px 0;
+    }
+
+    /* ---------- INPUT BAR ---------- */
     .chat-form {
       display: flex;
+      align-items: center;
       gap: 8px;
-      padding: 12px;
-      background: rgba(0, 0, 0, 0.4);
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 10px 12px;
+      background: rgba(0, 0, 0, 0.24);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
 
-    .chat-form button {
-      padding: 0 18px;
-      white-space: nowrap;
+    .chat-form input {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(0, 0, 0, 0.28);
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .chat-form input::placeholder {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .chat-form input:focus {
+      background: rgba(0, 0, 0, 0.4);
+      border-color: var(--icon-color);
+    }
+
+    .send-action-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--icon-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.1s, color 0.2s;
+    }
+
+    .send-action-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .send-action-btn:active {
+      transform: scale(0.92);
+    }
+
+    .send-action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .send-action-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
     }
   </style>
 </head>
 <body>
 
   <div class="glass-card">
+    <!-- LOGIN -->
     <div id="login-screen">
-      <h1>MENSAJERÍA DE PEQUEÑO</h1>
+      <div class="messenger-logo">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.13.26.35.27.57l.05 1.78c.04.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7S17.64 2 12 2zm5.89 7.46-2.93 4.67c-.47.74-1.47.92-2.17.4l-2.34-1.75c-.21-.16-.5-.16-.72 0l-3.16 2.4c-.42.32-.97-.18-.69-.63l2.93-4.67c.47-.74 1.47-.92 2.17-.4l2.34 1.75c.21.16.5.16.72 0l3.16-2.4c.42-.32.97.18.69.63z"/>
+        </svg>
+      </div>
+      <h1>MENSAJERÍA  BY PEQUEÑO</h1>
       <p>Acceso exclusivo: completa tu nombre, el código de sala y la contraseña.</p>
       <input type="text" id="username-input" placeholder="Tu nombre" maxlength="20" />
       <input type="text" id="room-input" placeholder="Código de sala secreta" maxlength="30" />
       <input type="password" id="password-input" placeholder="Contraseña secreta" maxlength="40" />
-      <button id="join-btn" type="button">Entrar al chat</button>
+      <button id="join-btn" type="button">Iniciar sesión</button>
       <div class="status-msg" id="login-status"></div>
     </div>
 
+    <!-- CHAT -->
     <div id="chat-screen">
       <div class="chat-header">
-        <h2>Conversación</h2>
+        <div class="chat-profile">
+          <div class="avatar-wrap">
+            <div class="avatar-circle" id="partner-avatar">N</div>
+            <span class="online-dot"></span>
+          </div>
+          <div class="profile-info">
+            <h2 id="partner-name">Conversación</h2>
+            <span id="room-label">Activo(a) ahora</span>
+          </div>
+        </div>
+
         <div class="header-actions">
-          <span class="room-badge" id="room-label">Sala</span>
+          <button class="icon-btn" id="theme-btn" type="button" title="Cambiar tema">
+            <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 000 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3-4a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm5 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3 4a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/></svg>
+          </button>
           <button class="logout-btn" id="logout-btn" type="button">Salir</button>
         </div>
       </div>
+
+      <!-- SELECTOR DE TEMAS -->
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-panel-title">Tema del chat</div>
+        <div class="theme-swatches" id="theme-swatches"></div>
+      </div>
+
       <div id="messages"></div>
+
       <form class="chat-form" id="chat-form">
-        <input type="text" id="message-input" placeholder="Escribe un mensaje..." autocomplete="off" />
-        <button type="submit" id="send-btn">Enviar</button>
+        <input type="text" id="message-input" placeholder="Mensaje" autocomplete="off" />
+        <button type="submit" class="send-action-btn" id="send-btn" title="Enviar">
+          <svg id="like-icon" viewBox="0 0 24 24">
+            <path d="M2 20h2c.55 0 1-.45 1-1v-9c0-.55-.45-1-1-1H2v11zm19.83-7.12c.11-.25.17-.52.17-.8V11c0-1.1-.9-2-2-2h-5.5l.92-4.65c.05-.22.02-.46-.08-.66-.23-.45-.52-.86-.88-1.22L14 2 7.59 8.41C7.21 8.79 7 9.3 7 9.83v7.84C7 18.95 8.05 20 9.34 20h8.11c.7 0 1.36-.37 1.72-.97l2.66-6.15z"/>
+          </svg>
+          <svg id="send-icon" viewBox="0 0 24 24" style="display: none;">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
       </form>
     </div>
   </div>
@@ -236,7 +642,10 @@
       getDatabase,
       ref,
       push,
+      set,
       onChildAdded,
+      onChildChanged,
+      onValue,
       off
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
@@ -256,8 +665,17 @@
     const ALLOWED_USERS = ["emerson", "nicole"];
     const SECRET_PASSWORD = "Nicole";
 
-    const isConfigMissing = String(firebaseConfig.apiKey).startsWith("TU_");
+    const REACTION_EMOJIS = ["❤️","🥰","😘", "😆", "😮", "😢", "😠", "👍"];
 
+    const THEMES = {
+      messenger: { label: "Messenger", grad: "linear-gradient(135deg, #0084ff, #a033ff)", icon: "#00b2ff" },
+      love:      { label: "Amor",      grad: "linear-gradient(135deg, #ff0055, #ff6b9d)", icon: "#ff4d88" },
+      neon:      { label: "Cian Neón", grad: "linear-gradient(135deg, #00e5ff, #039dfc)", icon: "#00e5ff" },
+      emerald:   { label: "Esmeralda", grad: "linear-gradient(135deg, #00b09b, #2ecc71)", icon: "#2ecc71" },
+      sunset:    { label: "Atardecer", grad: "linear-gradient(135deg, #ff512f, #dd2476)", icon: "#ff6a4d" }
+    };
+
+    const isConfigMissing = String(firebaseConfig.apiKey).startsWith("TU_");
     let db = null;
     if (!isConfigMissing) {
       const app = initializeApp(firebaseConfig);
@@ -273,15 +691,28 @@
     const joinBtn = document.getElementById("join-btn");
     const logoutBtn = document.getElementById("logout-btn");
     const roomLabel = document.getElementById("room-label");
+    const partnerNameEl = document.getElementById("partner-name");
+    const partnerAvatarEl = document.getElementById("partner-avatar");
     const messagesDiv = document.getElementById("messages");
     const chatForm = document.getElementById("chat-form");
     const messageInput = document.getElementById("message-input");
     const sendBtn = document.getElementById("send-btn");
+    const likeIcon = document.getElementById("like-icon");
+    const sendIcon = document.getElementById("send-icon");
+    const themeBtn = document.getElementById("theme-btn");
+    const themePanel = document.getElementById("theme-panel");
+    const themeSwatches = document.getElementById("theme-swatches");
 
     let currentUser = "";
     let currentUserKey = "";
+    let lastSenderKey = "";
+    let currentRoomKey = "";
     let messagesRef = null;
-    let unsubscribeChild = null;
+    let themeRef = null;
+    let unsubscribeAdded = null;
+    let unsubscribeChanged = null;
+    let unsubscribeTheme = null;
+    let activeThemeId = "messenger";
 
     function sanitizeRoom(code) {
       return code.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
@@ -304,27 +735,165 @@
       loginStatus.textContent = msg;
     }
 
-    function appendMessage(data) {
+    function applyTheme(themeId) {
+      const t = THEMES[themeId] || THEMES.messenger;
+      activeThemeId = THEMES[themeId] ? themeId : "messenger";
+      document.documentElement.style.setProperty("--accent-grad", t.grad);
+      document.documentElement.style.setProperty("--icon-color", t.icon);
+
+      document.querySelectorAll(".swatch").forEach((el) => {
+        el.classList.toggle("active", el.dataset.theme === activeThemeId);
+      });
+    }
+
+    Object.entries(THEMES).forEach(([id, info]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "swatch";
+      btn.dataset.theme = id;
+      btn.title = info.label;
+      btn.style.background = info.grad;
+      btn.addEventListener("click", () => {
+        applyTheme(id);
+        themePanel.classList.remove("open");
+        if (themeRef) set(themeRef, id).catch(console.error);
+      });
+      themeSwatches.appendChild(btn);
+    });
+
+    themeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      themePanel.classList.toggle("open");
+    });
+
+    document.addEventListener("click", () => {
+      themePanel.classList.remove("open");
+      document.querySelectorAll(".msg-bubble-wrap.show-picker").forEach((el) => {
+        el.classList.remove("show-picker");
+      });
+    });
+
+    function updateActionIcon() {
+      const hasText = messageInput.value.trim().length > 0;
+      likeIcon.style.display = hasText ? "none" : "block";
+      sendIcon.style.display = hasText ? "block" : "none";
+    }
+
+    messageInput.addEventListener("input", updateActionIcon);
+
+    function renderReactions(barEl, reaccionesObj) {
+      barEl.innerHTML = "";
+      if (!reaccionesObj || typeof reaccionesObj !== "object") return;
+      const counts = {};
+      Object.values(reaccionesObj).forEach((emoji) => {
+        if (emoji) counts[emoji] = (counts[emoji] || 0) + 1;
+      });
+      Object.entries(counts).forEach(([emoji, count]) => {
+        const span = document.createElement("span");
+        span.textContent = count > 1 ? `${emoji}${count}` : emoji;
+        barEl.appendChild(span);
+      });
+    }
+
+    function appendMessage(msgId, data) {
       if (!data || !data.text) return;
 
-      const isMine = normalizeName(data.sender) === currentUserKey;
+      if (data.sender === "Sistema") {
+        const sysEl = document.createElement("div");
+        sysEl.className = "msg system";
+        sysEl.textContent = data.text;
+        messagesDiv.appendChild(sysEl);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        lastSenderKey = "";
+        return;
+      }
+
+      const senderKey = normalizeName(data.sender);
+      const isMine = senderKey === currentUserKey;
+      const isGrouped = senderKey === lastSenderKey;
+
+      const rowEl = document.createElement("div");
+      rowEl.className = `msg-row ${isMine ? "mine" : "theirs"}${isGrouped ? " grouped" : ""}`;
+      if (msgId) rowEl.dataset.msgId = msgId;
+
+      if (!isMine) {
+        const avatarEl = document.createElement("div");
+        avatarEl.className = `mini-avatar${isGrouped ? " hidden" : ""}`;
+        avatarEl.textContent = data.sender.charAt(0).toUpperCase();
+        rowEl.appendChild(avatarEl);
+      }
+
+      const wrapEl = document.createElement("div");
+      wrapEl.className = "msg-bubble-wrap";
+
+      const pickerEl = document.createElement("div");
+      pickerEl.className = "reaction-picker";
+      REACTION_EMOJIS.forEach((emoji) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "reaction-option";
+        btn.textContent = emoji;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          wrapEl.classList.remove("show-picker");
+          if (!currentRoomKey || !msgId) return;
+          const currentMine = rowEl.dataset.myReaction || "";
+          const nextVal = currentMine === emoji ? null : emoji;
+          set(
+            ref(db, `salas/${currentRoomKey}/mensajes/${msgId}/reacciones/${currentUserKey}`),
+            nextVal
+          ).catch(console.error);
+        });
+        pickerEl.appendChild(btn);
+      });
+      wrapEl.appendChild(pickerEl);
+
       const msgEl = document.createElement("div");
-      msgEl.className = `msg ${isMine ? "mine" : "theirs"}`;
+      const isLike = data.text === "👍";
+      msgEl.className = `msg ${isMine ? "mine" : "theirs"}${isLike ? " like-only" : ""}`;
+      msgEl.textContent = data.text;
+      msgEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wasOpen = wrapEl.classList.contains("show-picker");
+        document.querySelectorAll(".msg-bubble-wrap.show-picker").forEach((el) => {
+          el.classList.remove("show-picker");
+        });
+        if (!wasOpen) wrapEl.classList.add("show-picker");
+      });
+      wrapEl.appendChild(msgEl);
 
-      const metaEl = document.createElement("div");
-      metaEl.className = "msg-meta";
-      const time = data.timestamp
-        ? new Date(data.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        : "";
-      metaEl.textContent = `${data.sender}${time ? " • " + time : ""}`;
+      const reactionsBar = document.createElement("div");
+      reactionsBar.className = "reactions-bar";
+      rowEl.dataset.myReaction = (data.reacciones && data.reacciones[currentUserKey]) || "";
+      renderReactions(reactionsBar, data.reacciones);
+      wrapEl.appendChild(reactionsBar);
 
-      const textEl = document.createElement("div");
-      textEl.textContent = data.text;
+      if (data.timestamp && !isGrouped) {
+        const timeEl = document.createElement("div");
+        timeEl.className = "msg-time";
+        timeEl.textContent = new Date(data.timestamp).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        wrapEl.appendChild(timeEl);
+      }
 
-      msgEl.appendChild(metaEl);
-      msgEl.appendChild(textEl);
-      messagesDiv.appendChild(msgEl);
+      rowEl.appendChild(wrapEl);
+      messagesDiv.appendChild(rowEl);
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+      lastSenderKey = senderKey;
+    }
+
+    function cleanupListeners() {
+      if (messagesRef && unsubscribeAdded) off(messagesRef, "child_added", unsubscribeAdded);
+      if (messagesRef && unsubscribeChanged) off(messagesRef, "child_changed", unsubscribeChanged);
+      if (themeRef && unsubscribeTheme) off(themeRef, "value", unsubscribeTheme);
+      messagesRef = null;
+      themeRef = null;
+      unsubscribeAdded = null;
+      unsubscribeChanged = null;
+      unsubscribeTheme = null;
     }
 
     joinBtn.addEventListener("click", async () => {
@@ -357,51 +926,71 @@
         return;
       }
 
-      const roomKey = await hashPassword(`${room}:${pass}`);
+      currentRoomKey = await hashPassword(`${room}:${pass}`);
       currentUser = rawName;
       currentUserKey = userKey;
-      roomLabel.textContent = `Sala: ${room}`;
+      lastSenderKey = "";
+
+      const partner = userKey === "emerson" ? "Nicole" : "Emerson";
+      partnerNameEl.textContent = partner;
+      partnerAvatarEl.textContent = partner.charAt(0);
+      roomLabel.textContent = `Activo(a) ahora • Sala ${room}`;
 
       messagesDiv.innerHTML = "";
-      if (messagesRef && unsubscribeChild) {
-        off(messagesRef, "child_added", unsubscribeChild);
-      }
+      cleanupListeners();
 
       loginScreen.style.display = "none";
       chatScreen.style.display = "flex";
+      updateActionIcon();
       messageInput.focus();
 
-      messagesRef = ref(db, `salas/${roomKey}/mensajes`);
-      unsubscribeChild = onChildAdded(
+      themeRef = ref(db, `salas/${currentRoomKey}/tema`);
+      unsubscribeTheme = onValue(themeRef, (snap) => {
+        applyTheme(snap.val() || "messenger");
+      });
+
+      messagesRef = ref(db, `salas/${currentRoomKey}/mensajes`);
+      unsubscribeAdded = onChildAdded(
         messagesRef,
-        (snapshot) => appendMessage(snapshot.val()),
+        (snapshot) => appendMessage(snapshot.key, snapshot.val()),
         (err) => {
           console.error(err);
-          appendMessage({
+          appendMessage(null, {
             sender: "Sistema",
             text: "No se pudieron leer mensajes (revisa las reglas de Firebase Database).",
             timestamp: Date.now()
           });
         }
       );
+
+      unsubscribeChanged = onChildChanged(messagesRef, (snapshot) => {
+        const msgId = snapshot.key;
+        const data = snapshot.val();
+        const rowEl = messagesDiv.querySelector(`.msg-row[data-msg-id="${msgId}"]`);
+        if (!rowEl || !data) return;
+        rowEl.dataset.myReaction = (data.reacciones && data.reacciones[currentUserKey]) || "";
+        const barEl = rowEl.querySelector(".reactions-bar");
+        if (barEl) renderReactions(barEl, data.reacciones);
+      });
     });
 
     logoutBtn.addEventListener("click", () => {
-      if (messagesRef && unsubscribeChild) {
-        off(messagesRef, "child_added", unsubscribeChild);
-      }
-      messagesRef = null;
-      unsubscribeChild = null;
+      cleanupListeners();
+      currentRoomKey = "";
+      lastSenderKey = "";
       chatScreen.style.display = "none";
       loginScreen.style.display = "flex";
       passwordInput.value = "";
+      themePanel.classList.remove("open");
       setStatus("");
     });
 
     chatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const text = messageInput.value.trim();
-      if (!text || !messagesRef) return;
+      if (!messagesRef) return;
+
+      const typed = messageInput.value.trim();
+      const text = typed || "👍";
 
       sendBtn.disabled = true;
       try {
@@ -411,6 +1000,7 @@
           timestamp: Date.now()
         });
         messageInput.value = "";
+        updateActionIcon();
         messageInput.focus();
       } catch (err) {
         console.error(err);
