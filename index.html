@@ -273,14 +273,50 @@
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
     }
 
+    .wa-chat-time.unread {
+      color: #00e5ff;
+      font-weight: 600;
+    }
+
+    .wa-chat-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
     .wa-chat-preview {
       font-size: 0.82rem;
       color: var(--wa-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-top: 2px;
       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .wa-chat-preview.unread {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .unread-badge {
+      display: none;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #00e5ff;
+      color: #07131d;
+      font-size: 0.72rem;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .unread-badge.show {
+      display: inline-flex;
     }
 
     .wa-bottom-nav {
@@ -535,6 +571,62 @@
       color: #fff;
     }
 
+    /* ---------- VISOR DE IMÁGENES (LIGHTBOX) ---------- */
+    .img-lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 15, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 100;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .img-lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-top-bar {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lightbox-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(20, 26, 38, 0.82);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .lightbox-btn:hover {
+      background: rgba(0, 229, 255, 0.25);
+      border-color: #00e5ff;
+    }
+
+    #lightbox-img {
+      max-width: 96vw;
+      max-height: 82vh;
+      border-radius: 14px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      object-fit: contain;
+    }
+
     #messages {
       flex: 1;
       padding: 14px 12px;
@@ -649,6 +741,11 @@
       border-bottom-left-radius: 5px;
     }
 
+    .msg.unread-msg {
+      border-color: #00e5ff;
+      box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.35);
+    }
+
     .msg.like-only {
       background: transparent !important;
       border: none !important;
@@ -694,14 +791,43 @@
       max-height: 260px;
       border-radius: 12px;
       margin-bottom: 4px;
+      cursor: zoom-in;
+      transition: transform 0.15s ease;
+    }
+
+    .msg-img:hover {
+      transform: scale(1.02);
+    }
+
+    .msg-video {
+      width: 235px;
+      max-width: 100%;
+      max-height: 250px;
+      border-radius: 12px;
+      margin-bottom: 4px;
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .msg-audio-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      width: 235px;
+      max-width: 100%;
+      margin-bottom: 4px;
     }
 
     .msg-audio {
-      width: 220px;
-      max-width: 100%;
+      width: 100%;
       height: 36px;
-      margin-bottom: 4px;
       border-radius: 999px;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+    }
+
+    .msg-audio-meta {
+      font-size: 0.66rem;
+      opacity: 0.88;
+      padding: 0 4px;
     }
 
     /* ---------- MENÚ CONTEXTUAL ESTILO WHATSAPP ---------- */
@@ -804,10 +930,23 @@
     }
 
     .msg-time {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: 0.65rem;
       color: rgba(255, 255, 255, 0.82);
       margin: 3px 6px 0;
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .unread-tag {
+      color: #00e5ff;
+      font-weight: 700;
+      background: rgba(0, 229, 255, 0.16);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      border-radius: 999px;
+      padding: 0 6px;
+      font-size: 0.62rem;
     }
 
     .context-banner-bar {
@@ -845,16 +984,20 @@
       color: #eef8ff;
     }
 
-    .image-preview-bar {
+    .image-preview-bar,
+    .video-preview-bar {
       display: none;
       align-items: center;
       gap: 8px;
       padding: 6px 12px;
-      background: rgba(0, 0, 0, 0.24);
+      background: rgba(18, 28, 42, 0.86);
+      border-top: 1px solid rgba(0, 229, 255, 0.25);
       font-size: 0.76rem;
+      color: #d6f9ff;
     }
 
-    .image-preview-bar.show {
+    .image-preview-bar.show,
+    .video-preview-bar.show {
       display: flex;
     }
 
@@ -863,6 +1006,14 @@
       height: 42px;
       border-radius: 8px;
       object-fit: cover;
+    }
+
+    .video-preview-bar video {
+      width: 68px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #000;
     }
 
     .audio-preview-bar {
@@ -882,7 +1033,7 @@
 
     .audio-preview-bar audio {
       height: 30px;
-      max-width: 190px;
+      max-width: 185px;
     }
 
     .clear-preview-btn {
@@ -912,8 +1063,8 @@
     .chat-form {
       display: flex;
       align-items: center;
-      gap: 5px;
-      padding: 10px 10px;
+      gap: 3px;
+      padding: 10px 8px;
       background: rgba(0, 0, 0, 0.16);
       border-top: 1px solid rgba(255, 255, 255, 0.14);
     }
@@ -931,8 +1082,8 @@
     }
 
     .send-action-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       border: none;
       background: transparent;
@@ -961,8 +1112,8 @@
     }
 
     .send-action-btn svg {
-      width: 21px;
-      height: 21px;
+      width: 20px;
+      height: 20px;
       fill: currentColor;
     }
 
@@ -1036,7 +1187,10 @@
               <span class="wa-chat-name" id="wa-partner-name">Nicole</span>
               <span class="wa-chat-time" id="wa-last-time">Ahora</span>
             </div>
-            <div class="wa-chat-preview" id="wa-last-preview">Toca para abrir la sala privada</div>
+            <div class="wa-chat-bottom">
+              <div class="wa-chat-preview" id="wa-last-preview">Toca para abrir la sala privada</div>
+              <span class="unread-badge" id="wa-unread-badge">0</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1086,9 +1240,16 @@
         <button type="button" class="clear-preview-btn" id="cancel-context-btn">✕</button>
       </div>
 
+      <div class="video-preview-bar" id="video-preview-bar">
+        <video id="video-preview-player" muted playsinline preload="metadata"></video>
+        <span id="video-preview-name">Video listo</span>
+        <button type="button" class="send-audio-btn" id="send-video-btn">Enviar</button>
+        <button type="button" class="clear-preview-btn" id="clear-video-btn">✕</button>
+      </div>
+
       <div class="audio-preview-bar" id="audio-preview-bar">
         <span id="audio-status-label">🎤 Audio listo</span>
-        <audio id="audio-preview-player" controls></audio>
+        <audio id="audio-preview-player" controls preload="metadata" playsinline></audio>
         <button type="button" class="send-audio-btn" id="send-audio-btn">Enviar</button>
         <button type="button" class="clear-preview-btn" id="discard-audio-btn">✕</button>
       </div>
@@ -1101,12 +1262,24 @@
 
       <form class="chat-form" id="chat-form">
         <input type="file" id="image-input" accept="image/*" style="display: none;" />
+        <input type="file" id="video-input" accept="video/*" style="display: none;" />
+        <input type="file" id="audio-file-input" accept="audio/*" style="display: none;" />
         <button type="button" class="send-action-btn" id="image-btn" title="Subir imagen">
           <svg viewBox="0 0 24 24">
             <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
           </svg>
         </button>
-        <button type="button" class="send-action-btn" id="mic-btn" title="Grabar audio">
+        <button type="button" class="send-action-btn" id="video-btn" title="Subir video corto (máx. 1.5 MB)">
+          <svg viewBox="0 0 24 24">
+            <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+          </svg>
+        </button>
+        <button type="button" class="send-action-btn" id="audio-file-btn" title="Subir archivo de audio">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+          </svg>
+        </button>
+        <button type="button" class="send-action-btn" id="mic-btn" title="Grabar nota de voz">
           <svg viewBox="0 0 24 24">
             <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V21c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>
           </svg>
@@ -1141,6 +1314,15 @@
     </div>
   </div>
 
+  <!-- VISOR DE IMÁGENES A PANTALLA COMPLETA -->
+  <div class="img-lightbox" id="img-lightbox">
+    <div class="lightbox-top-bar">
+      <a class="lightbox-btn" id="lightbox-download" download="hunter-imagen.jpg">⬇️ Descargar</a>
+      <button type="button" class="lightbox-btn" id="lightbox-close">✕ Cerrar</button>
+    </div>
+    <img id="lightbox-img" alt="Imagen ampliada" />
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -1172,6 +1354,7 @@
     const ALLOWED_USERS = ["emerson", "nicole"];
     const SECRET_PASSWORD = "Nicole";
     const REACTION_EMOJIS = ["❤️", "🥰", "🥵", "😘", "🤣", "😆", "😮", "😢", "👍"];
+    const MAX_SHORT_VIDEO_BYTES = 1500000; // ~1.5 MB para videos cortos directos
 
     const THEMES = {
       messenger: { grad: "linear-gradient(135deg, #0084ff, #a033ff)", icon: "#00b2ff" },
@@ -1199,6 +1382,7 @@
     const waPartnerAvatar = document.getElementById("wa-partner-avatar");
     const waLastPreview = document.getElementById("wa-last-preview");
     const waLastTime = document.getElementById("wa-last-time");
+    const waUnreadBadge = document.getElementById("wa-unread-badge");
     const waSearchInput = document.getElementById("wa-search-input");
     const openMainChat = document.getElementById("open-main-chat");
     const waLogoutBtn = document.getElementById("wa-logout-btn");
@@ -1214,12 +1398,21 @@
     const messageInput = document.getElementById("message-input");
     const imageBtn = document.getElementById("image-btn");
     const imageInput = document.getElementById("image-input");
+    const videoBtn = document.getElementById("video-btn");
+    const videoInput = document.getElementById("video-input");
+    const audioFileBtn = document.getElementById("audio-file-btn");
+    const audioFileInput = document.getElementById("audio-file-input");
     const micBtn = document.getElementById("mic-btn");
     const interleaveBtn = document.getElementById("interleave-btn");
     const imagePreviewBar = document.getElementById("image-preview-bar");
     const imagePreviewImg = document.getElementById("image-preview-img");
     const imagePreviewName = document.getElementById("image-preview-name");
     const clearPreviewBtn = document.getElementById("clear-preview-btn");
+    const videoPreviewBar = document.getElementById("video-preview-bar");
+    const videoPreviewPlayer = document.getElementById("video-preview-player");
+    const videoPreviewName = document.getElementById("video-preview-name");
+    const sendVideoBtn = document.getElementById("send-video-btn");
+    const clearVideoBtn = document.getElementById("clear-video-btn");
     const audioPreviewBar = document.getElementById("audio-preview-bar");
     const audioStatusLabel = document.getElementById("audio-status-label");
     const audioPreviewPlayer = document.getElementById("audio-preview-player");
@@ -1244,6 +1437,11 @@
     const cancelNamesBtn = document.getElementById("cancel-names-btn");
     const saveNamesBtn = document.getElementById("save-names-btn");
 
+    const imgLightbox = document.getElementById("img-lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxDownload = document.getElementById("lightbox-download");
+    const lightboxClose = document.getElementById("lightbox-close");
+
     let currentUser = "";
     let currentUserKey = "";
     let currentRoomKey = "";
@@ -1252,11 +1450,13 @@
     let lastMessageData = null;
     let lastOtherMessage = null;
     let pendingImageData = "";
+    let pendingVideoData = "";
     let pendingAudioData = "";
     let pendingAudioDuration = 0;
     let mediaRecorder = null;
     let audioChunks = [];
     let recStartTime = 0;
+    let recTimerInterval = null;
     let isInterleavedMode = false;
     let editingMsgId = null;
     let replyingTo = null;
@@ -1267,12 +1467,113 @@
     let unsubscribeRemoved = null;
     let unsubscribeTheme = null;
     let toastTimer = null;
+    const messagesCache = new Map();
+
+    function isChatVisible() {
+      return chatScreen.style.display === "flex" && document.visibilityState === "visible";
+    }
+
+    function isMessageUnreadForMe(data) {
+      if (!data || !currentUserKey) return false;
+      const isMine = normalizeName(data.sender) === currentUserKey;
+      if (isMine) return false;
+      return !(data.leidoPor && data.leidoPor[currentUserKey]);
+    }
+
+    function markMessageAsRead(msgId, data) {
+      if (!msgId || !currentRoomKey || !currentUserKey) return;
+      if (!isMessageUnreadForMe(data)) return;
+      set(ref(db, `salas/${currentRoomKey}/mensajes/${msgId}/leidoPor/${currentUserKey}`), true)
+        .catch(() => {});
+    }
+
+    function markAllVisibleAsRead() {
+      if (!currentRoomKey || !currentUserKey) return;
+      messagesCache.forEach((data, msgId) => {
+        if (isMessageUnreadForMe(data)) {
+          markMessageAsRead(msgId, data);
+        }
+      });
+    }
+
+    function updateUnreadUI() {
+      let unreadCount = 0;
+      messagesCache.forEach((data) => {
+        if (isMessageUnreadForMe(data)) unreadCount += 1;
+      });
+
+      if (unreadCount > 0) {
+        waUnreadBadge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+        waUnreadBadge.classList.add("show");
+        waLastPreview.classList.add("unread");
+        waLastTime.classList.add("unread");
+      } else {
+        waUnreadBadge.textContent = "0";
+        waUnreadBadge.classList.remove("show");
+        waLastPreview.classList.remove("unread");
+        waLastTime.classList.remove("unread");
+      }
+    }
+
+    function formatDuration(sec) {
+      const total = Math.max(0, Number(sec) || 0);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function stopRecTimer() {
+      if (recTimerInterval) {
+        clearInterval(recTimerInterval);
+        recTimerInterval = null;
+      }
+    }
+
+    function pauseOtherMedia(currentEl) {
+      messagesDiv.querySelectorAll("audio.msg-audio, video.msg-video").forEach((el) => {
+        if (el !== currentEl && !el.paused) el.pause();
+      });
+      if (audioPreviewPlayer !== currentEl && !audioPreviewPlayer.paused) {
+        audioPreviewPlayer.pause();
+      }
+      if (videoPreviewPlayer !== currentEl && !videoPreviewPlayer.paused) {
+        videoPreviewPlayer.pause();
+      }
+    }
 
     function showToast(text) {
       toastNote.textContent = text;
       toastNote.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastNote.classList.remove("show"), 1600);
+      toastTimer = setTimeout(() => toastNote.classList.remove("show"), 2200);
+    }
+
+    function openImageLightbox(src, fileName = "hunter-imagen.jpg") {
+      if (!src) return;
+      lightboxImg.src = src;
+      lightboxDownload.href = src;
+      lightboxDownload.download = fileName;
+      imgLightbox.classList.add("open");
+    }
+
+    function closeImageLightbox() {
+      imgLightbox.classList.remove("open");
+      lightboxImg.src = "";
+    }
+
+    lightboxClose.addEventListener("click", closeImageLightbox);
+    imgLightbox.addEventListener("click", (e) => {
+      if (e.target === imgLightbox) closeImageLightbox();
+    });
+
+    function triggerImageDownload(src, fileName = "hunter-imagen.jpg") {
+      const a = document.createElement("a");
+      a.href = src;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast("Descargando imagen...");
     }
 
     function sanitizeRoom(code) {
@@ -1413,7 +1714,7 @@
 
     waThemeBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      showScreen("chat");
+      openChatView();
       themePanel.classList.add("open");
     });
 
@@ -1432,8 +1733,14 @@
 
     function openChatView() {
       showScreen("chat");
+      markAllVisibleAsRead();
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
       messageInput.focus();
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (isChatVisible()) markAllVisibleAsRead();
+    });
 
     openMainChat.addEventListener("click", openChatView);
     backToWaBtn.addEventListener("click", () => showScreen("wa"));
@@ -1449,7 +1756,9 @@
       const hasContent =
         Boolean(editingMsgId) ||
         messageInput.value.trim().length > 0 ||
-        Boolean(pendingImageData);
+        Boolean(pendingImageData) ||
+        Boolean(pendingVideoData) ||
+        Boolean(pendingAudioData);
       likeIcon.style.display = hasContent ? "none" : "block";
       sendIcon.style.display = hasContent ? "block" : "none";
       sendBtn.title = editingMsgId ? "Guardar edición" : "Enviar";
@@ -1459,6 +1768,7 @@
 
     function startEditMode(msgId, currentText) {
       clearImagePreview();
+      clearVideoPreview();
       clearAudioPreview();
       replyingTo = null;
       editingMsgId = msgId;
@@ -1467,6 +1777,8 @@
       contextBannerText.textContent = currentText || "";
       contextBannerBar.classList.add("show");
       imageBtn.disabled = true;
+      videoBtn.disabled = true;
+      audioFileBtn.disabled = true;
       micBtn.disabled = true;
       updateActionIcon();
       messageInput.focus();
@@ -1475,6 +1787,8 @@
     function startReplyMode(msgId, authorName, snippet) {
       editingMsgId = null;
       imageBtn.disabled = false;
+      videoBtn.disabled = false;
+      audioFileBtn.disabled = false;
       micBtn.disabled = false;
       replyingTo = { id: msgId, author: authorName, text: snippet || "📷 Foto" };
       contextBannerTitle.textContent = `↩ Respondiendo a ${authorName}`;
@@ -1490,6 +1804,8 @@
       contextBannerBar.classList.remove("show");
       messageInput.value = "";
       imageBtn.disabled = false;
+      videoBtn.disabled = false;
+      audioFileBtn.disabled = false;
       micBtn.disabled = false;
       updateActionIcon();
     }
@@ -1507,12 +1823,33 @@
     clearPreviewBtn.addEventListener("click", clearImagePreview);
     imageBtn.addEventListener("click", () => imageInput.click());
 
+    function clearVideoPreview() {
+      pendingVideoData = "";
+      videoInput.value = "";
+      videoPreviewPlayer.pause();
+      videoPreviewPlayer.removeAttribute("src");
+      videoPreviewBar.classList.remove("show");
+      updateActionIcon();
+    }
+
+    clearVideoBtn.addEventListener("click", clearVideoPreview);
+    videoBtn.addEventListener("click", () => videoInput.click());
+    videoPreviewPlayer.addEventListener("play", () => pauseOtherMedia(videoPreviewPlayer));
+
+    audioFileBtn.addEventListener("click", () => audioFileInput.click());
+
     function clearAudioPreview() {
+      stopRecTimer();
       pendingAudioData = "";
       pendingAudioDuration = 0;
+      audioFileInput.value = "";
+      audioPreviewPlayer.pause();
       audioPreviewPlayer.src = "";
       audioPreviewBar.classList.remove("show");
+      updateActionIcon();
     }
+
+    audioPreviewPlayer.addEventListener("play", () => pauseOtherMedia(audioPreviewPlayer));
 
     discardAudioBtn.addEventListener("click", () => {
       if (mediaRecorder && mediaRecorder.state === "recording") {
@@ -1530,8 +1867,86 @@
       });
     }
 
+    videoInput.addEventListener("change", async () => {
+      const file = videoInput.files && videoInput.files[0];
+      if (!file) return;
+      if (editingMsgId) cancelContextMode();
+      clearImagePreview();
+      clearAudioPreview();
+
+      if (file.size > MAX_SHORT_VIDEO_BYTES) {
+        showToast("Solo videos cortos (máx. 1.5 MB)");
+        videoInput.value = "";
+        return;
+      }
+
+      const dataUrl = await blobToDataUrl(file);
+      pendingVideoData = dataUrl;
+      videoPreviewPlayer.src = dataUrl;
+      const kb = Math.round(file.size / 1024);
+      videoPreviewName.textContent = `🎬 ${file.name.slice(0, 14)} (${kb} KB)`;
+      videoPreviewBar.classList.add("show");
+      updateActionIcon();
+    });
+
+    async function sendPendingVideo() {
+      if (!messagesRef || !pendingVideoData) return;
+      sendVideoBtn.disabled = true;
+      sendBtn.disabled = true;
+      try {
+        const payload = {
+          sender: currentUser,
+          text: messageInput.value.trim() || "",
+          videoData: pendingVideoData,
+          timestamp: Date.now(),
+          leidoPor: { [currentUserKey]: true }
+        };
+        const activeReply = replyingTo || (isInterleavedMode && lastOtherMessage ? lastOtherMessage : null);
+        if (activeReply) payload.replyTo = activeReply;
+        if (isInterleavedMode) payload.interleaved = true;
+
+        await push(messagesRef, payload);
+        cancelContextMode();
+        clearVideoPreview();
+        showToast("Video corto enviado");
+      } catch (err) {
+        console.error("Error enviando video:", err);
+        showToast("No se pudo enviar el video (prueba uno más corto)");
+      } finally {
+        sendVideoBtn.disabled = false;
+        sendBtn.disabled = false;
+      }
+    }
+
+    sendVideoBtn.addEventListener("click", sendPendingVideo);
+
+    audioFileInput.addEventListener("change", async () => {
+      const file = audioFileInput.files && audioFileInput.files[0];
+      if (!file) return;
+      if (editingMsgId) cancelContextMode();
+      clearImagePreview();
+      clearVideoPreview();
+
+      if (file.size > 1200000) {
+        showToast("El archivo de audio debe pesar menos de 1.2 MB");
+        audioFileInput.value = "";
+        return;
+      }
+
+      const dataUrl = await blobToDataUrl(file);
+      pendingAudioData = dataUrl;
+      pendingAudioDuration = 0;
+      audioPreviewPlayer.src = dataUrl;
+      audioPreviewPlayer.style.display = "block";
+      audioStatusLabel.textContent = `🎵 ${file.name.slice(0, 14)}`;
+      audioPreviewBar.classList.add("show");
+      sendAudioBtn.disabled = false;
+      updateActionIcon();
+    });
+
     micBtn.addEventListener("click", async () => {
       if (mediaRecorder && mediaRecorder.state === "recording") {
+        stopRecTimer();
         mediaRecorder.stop();
         return;
       }
@@ -1542,38 +1957,55 @@
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = [];
-        const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-          ? "audio/webm;codecs=opus"
-          : "";
-        mediaRecorder = mimeType
-          ? new MediaRecorder(stream, { mimeType })
-          : new MediaRecorder(stream);
+        const mimeCandidates = [
+          "audio/webm;codecs=opus",
+          "audio/webm",
+          "audio/mp4",
+          "audio/ogg;codecs=opus"
+        ];
+        const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+        const options = { audioBitsPerSecond: 32000 };
+        if (mimeType) options.mimeType = mimeType;
+
+        try {
+          mediaRecorder = new MediaRecorder(stream, options);
+        } catch (_) {
+          mediaRecorder = new MediaRecorder(stream);
+        }
 
         recStartTime = Date.now();
         micBtn.classList.add("recording");
         micBtn.title = "Detener grabación";
-        audioStatusLabel.textContent = "🔴 Grabando...";
+        audioStatusLabel.textContent = "🔴 0:00";
         audioPreviewBar.classList.add("show");
         audioPreviewPlayer.style.display = "none";
         sendAudioBtn.disabled = true;
+
+        stopRecTimer();
+        recTimerInterval = setInterval(() => {
+          const elapsed = Math.max(0, Math.round((Date.now() - recStartTime) / 1000));
+          audioStatusLabel.textContent = `🔴 ${formatDuration(elapsed)}`;
+        }, 500);
 
         mediaRecorder.ondataavailable = (ev) => {
           if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
         };
 
         mediaRecorder.onstop = async () => {
+          stopRecTimer();
           stream.getTracks().forEach((t) => t.stop());
           micBtn.classList.remove("recording");
-          micBtn.title = "Grabar audio";
+          micBtn.title = "Grabar nota de voz";
 
           const durationSec = Math.max(1, Math.round((Date.now() - recStartTime) / 1000));
           const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-          if (blob.size < 200) {
+          if (blob.size < 120) {
             clearAudioPreview();
+            showToast("Audio muy corto");
             return;
           }
           const dataUrl = await blobToDataUrl(blob);
-          if (dataUrl.length > 1400000) {
+          if (dataUrl.length > 2600000) {
             showToast("Audio muy largo para la sala");
             clearAudioPreview();
             return;
@@ -1582,28 +2014,32 @@
           pendingAudioDuration = durationSec;
           audioPreviewPlayer.src = dataUrl;
           audioPreviewPlayer.style.display = "block";
-          audioStatusLabel.textContent = `🎤 ${durationSec}s`;
+          audioStatusLabel.textContent = `🎤 ${formatDuration(durationSec)}`;
           sendAudioBtn.disabled = false;
+          updateActionIcon();
         };
 
-        mediaRecorder.start();
+        mediaRecorder.start(250);
       } catch (_) {
+        stopRecTimer();
         micBtn.classList.remove("recording");
         clearAudioPreview();
         showToast("Permiso de micrófono denegado");
       }
     });
 
-    sendAudioBtn.addEventListener("click", async () => {
+    async function sendPendingAudio() {
       if (!messagesRef || !pendingAudioData) return;
       sendAudioBtn.disabled = true;
+      sendBtn.disabled = true;
       try {
         const payload = {
           sender: currentUser,
           text: messageInput.value.trim() || "",
           audioData: pendingAudioData,
           audioDuration: pendingAudioDuration,
-          timestamp: Date.now()
+          timestamp: Date.now(),
+          leidoPor: { [currentUserKey]: true }
         };
         const activeReply = replyingTo || (isInterleavedMode && lastOtherMessage ? lastOtherMessage : null);
         if (activeReply) payload.replyTo = activeReply;
@@ -1612,10 +2048,17 @@
         await push(messagesRef, payload);
         cancelContextMode();
         clearAudioPreview();
+        showToast("Nota de voz enviada");
+      } catch (err) {
+        console.error("Error enviando audio:", err);
+        showToast("No se pudo enviar el audio (revisa tamaño o conexión)");
       } finally {
         sendAudioBtn.disabled = false;
+        sendBtn.disabled = false;
       }
-    });
+    }
+
+    sendAudioBtn.addEventListener("click", sendPendingAudio);
 
     function compressImageFile(file, maxWidth = 900, quality = 0.72) {
       return new Promise((resolve, reject) => {
@@ -1641,10 +2084,13 @@
     imageInput.addEventListener("change", async () => {
       const file = imageInput.files && imageInput.files[0];
       if (!file) return;
+      clearVideoPreview();
       if (editingMsgId) {
         editingMsgId = null;
         contextBannerBar.classList.remove("show");
         imageBtn.disabled = false;
+        videoBtn.disabled = false;
+        audioFileBtn.disabled = false;
         micBtn.disabled = false;
       }
       pendingImageData = await compressImageFile(file);
@@ -1677,14 +2123,32 @@
       return data.edited ? `${base} • editado` : base;
     }
 
+    function renderTimeElContent(timeEl, data) {
+      timeEl.innerHTML = "";
+      const txt = document.createElement("span");
+      txt.textContent = formatTimeLabel(data);
+      timeEl.appendChild(txt);
+
+      if (isMessageUnreadForMe(data)) {
+        const tag = document.createElement("span");
+        tag.className = "unread-tag";
+        tag.textContent = "No leído";
+        timeEl.appendChild(tag);
+      }
+    }
+
     function updateWaPreview(data) {
       if (!data) return;
       lastMessageData = data;
       const isMine = normalizeName(data.sender) === currentUserKey;
       const who = isMine ? (myDisplayName || "Tú") : (partnerDisplayName || data.sender || "Chat");
       let txt = data.text || "";
-      if (data.audioData) {
-        txt = data.text ? `🎤 ${data.text}` : `🎤 Audio (${data.audioDuration || 0}s)`;
+      if (data.videoData) {
+        txt = data.text ? `🎬 ${data.text}` : "🎬 Video";
+      } else if (data.audioData) {
+        txt = data.text
+          ? `🎤 ${data.text}`
+          : (data.audioDuration ? `🎤 Nota de voz (${formatDuration(data.audioDuration)})` : "🎵 Audio");
       } else if (data.imageData) {
         txt = data.text ? `📷 ${data.text}` : "📷 Foto";
       }
@@ -1695,20 +2159,30 @@
           minute: "2-digit"
         });
       }
+      updateUnreadUI();
     }
 
     function appendMessage(msgId, data) {
-      if (!data || (!data.text && !data.imageData && !data.audioData)) return;
+      if (!data || (!data.text && !data.imageData && !data.videoData && !data.audioData)) return;
+      if (msgId) messagesCache.set(msgId, data);
+
+      if (isChatVisible() && isMessageUnreadForMe(data)) {
+        markMessageAsRead(msgId, data);
+      }
+
       updateWaPreview(data);
 
       const senderKey = normalizeName(data.sender);
       const isMine = senderKey === currentUserKey;
       const authorLabel = isMine ? (myDisplayName || data.sender) : (partnerDisplayName || data.sender);
+      const isUnread = isMessageUnreadForMe(data);
 
       if (!isMine) {
-        const snippet = data.audioData
-          ? `🎤 Audio (${data.audioDuration || 0}s)`
-          : (data.text || (data.imageData ? "📷 Foto" : ""));
+        const snippet = data.videoData
+          ? (data.text || "🎬 Video")
+          : (data.audioData
+            ? (data.audioDuration ? `🎤 Nota de voz (${formatDuration(data.audioDuration)})` : "🎵 Audio")
+            : (data.text || (data.imageData ? "📷 Foto" : "")));
         lastOtherMessage = { id: msgId, author: authorLabel, text: snippet };
       }
 
@@ -1737,7 +2211,33 @@
       const actionsEl = document.createElement("div");
       actionsEl.className = "msg-menu-actions";
 
-      if (isMine && msgId && !data.imageData && !data.audioData) {
+      if (data.imageData) {
+        const fileName = `hunter-img-${data.timestamp || Date.now()}.jpg`;
+
+        const viewImgBtn = document.createElement("button");
+        viewImgBtn.type = "button";
+        viewImgBtn.className = "msg-menu-btn";
+        viewImgBtn.innerHTML = '<span>Ver imagen</span><span>🔍</span>';
+        viewImgBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          wrapEl.classList.remove("show-picker");
+          openImageLightbox(data.imageData, fileName);
+        });
+        actionsEl.appendChild(viewImgBtn);
+
+        const dlImgBtn = document.createElement("button");
+        dlImgBtn.type = "button";
+        dlImgBtn.className = "msg-menu-btn";
+        dlImgBtn.innerHTML = '<span>Descargar</span><span>⬇️</span>';
+        dlImgBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          wrapEl.classList.remove("show-picker");
+          triggerImageDownload(data.imageData, fileName);
+        });
+        actionsEl.appendChild(dlImgBtn);
+      }
+
+      if (isMine && msgId && !data.imageData && !data.videoData && !data.audioData) {
         const editBtn = document.createElement("button");
         editBtn.type = "button";
         editBtn.className = "msg-menu-btn";
@@ -1771,7 +2271,7 @@
       copyBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
         wrapEl.classList.remove("show-picker");
-        const toCopy = rowEl.dataset.text || (data.audioData ? "[Audio]" : (data.imageData ? "[Imagen]" : ""));
+        const toCopy = rowEl.dataset.text || (data.videoData ? "[Video]" : (data.audioData ? "[Nota de voz]" : (data.imageData ? "[Imagen]" : "")));
         try {
           await navigator.clipboard.writeText(toCopy);
           showToast("Mensaje copiado");
@@ -1788,7 +2288,7 @@
       replyBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         wrapEl.classList.remove("show-picker");
-        const snippet = rowEl.dataset.text || (data.audioData ? "🎤 Audio" : (data.imageData ? "📷 Foto" : ""));
+        const snippet = rowEl.dataset.text || (data.videoData ? "🎬 Video" : (data.audioData ? "🎤 Nota de voz" : (data.imageData ? "📷 Foto" : "")));
         startReplyMode(msgId, rowEl.dataset.author || authorLabel, snippet);
       });
       actionsEl.appendChild(replyBtn);
@@ -1815,8 +2315,8 @@
       wrapEl.appendChild(popoverEl);
 
       const msgEl = document.createElement("div");
-      const isLike = !data.imageData && !data.audioData && data.text === "👍";
-      msgEl.className = `msg ${isMine ? "mine" : "theirs"}${isLike ? " like-only" : ""}`;
+      const isLike = !data.imageData && !data.videoData && !data.audioData && data.text === "👍";
+      msgEl.className = `msg ${isMine ? "mine" : "theirs"}${isLike ? " like-only" : ""}${isUnread ? " unread-msg" : ""}`;
 
       if (data.interleaved) {
         const tagEl = document.createElement("div");
@@ -1849,15 +2349,46 @@
         const imgEl = document.createElement("img");
         imgEl.className = "msg-img";
         imgEl.src = data.imageData;
+        imgEl.title = "Toca para ver en pantalla completa";
+        imgEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openImageLightbox(data.imageData, `hunter-img-${data.timestamp || Date.now()}.jpg`);
+        });
         msgEl.appendChild(imgEl);
       }
+      if (data.videoData) {
+        const videoEl = document.createElement("video");
+        videoEl.className = "msg-video";
+        videoEl.controls = true;
+        videoEl.preload = "metadata";
+        videoEl.playsInline = true;
+        videoEl.src = data.videoData;
+        videoEl.addEventListener("click", (e) => e.stopPropagation());
+        videoEl.addEventListener("play", () => pauseOtherMedia(videoEl));
+        msgEl.appendChild(videoEl);
+      }
       if (data.audioData) {
+        const audioWrap = document.createElement("div");
+        audioWrap.className = "msg-audio-wrap";
+
         const audioEl = document.createElement("audio");
         audioEl.className = "msg-audio";
         audioEl.controls = true;
+        audioEl.preload = "metadata";
+        audioEl.playsInline = true;
         audioEl.src = data.audioData;
         audioEl.addEventListener("click", (e) => e.stopPropagation());
-        msgEl.appendChild(audioEl);
+        audioEl.addEventListener("play", () => pauseOtherMedia(audioEl));
+        audioWrap.appendChild(audioEl);
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "msg-audio-meta";
+        metaEl.textContent = data.audioDuration
+          ? `🎤 Nota de voz • ${formatDuration(data.audioDuration)}`
+          : "🎵 Audio";
+        audioWrap.appendChild(metaEl);
+
+        msgEl.appendChild(audioWrap);
       }
       if (data.text) {
         const span = document.createElement("span");
@@ -1883,7 +2414,7 @@
       if (data.timestamp) {
         const timeEl = document.createElement("div");
         timeEl.className = "msg-time";
-        timeEl.textContent = formatTimeLabel(data);
+        renderTimeElContent(timeEl, data);
         wrapEl.appendChild(timeEl);
       }
 
@@ -1899,6 +2430,8 @@
       if (themeRef && unsubscribeTheme) off(themeRef, "value", unsubscribeTheme);
       messagesRef = null;
       themeRef = null;
+      messagesCache.clear();
+      updateUnreadUI();
     }
 
     joinBtn.addEventListener("click", async () => {
@@ -1930,6 +2463,7 @@
       messagesDiv.innerHTML = "";
       cancelContextMode();
       clearImagePreview();
+      clearVideoPreview();
       clearAudioPreview();
       cleanupListeners();
 
@@ -1944,56 +2478,71 @@
       unsubscribeChanged = onChildChanged(messagesRef, (snap) => {
         const rowEl = messagesDiv.querySelector(`.msg-row[data-msg-id="${snap.key}"]`);
         const data = snap.val();
-        if (!rowEl || !data) return;
+        if (!data) return;
+        messagesCache.set(snap.key, data);
 
-        rowEl.dataset.text = data.text || "";
-        rowEl.dataset.myReaction = (data.reacciones && data.reacciones[currentUserKey]) || "";
+        if (isChatVisible() && isMessageUnreadForMe(data)) {
+          markMessageAsRead(snap.key, data);
+        }
 
-        const msgEl = rowEl.querySelector(".msg");
-        if (msgEl) {
-          const isLike = !data.imageData && !data.audioData && data.text === "👍";
-          msgEl.classList.toggle("like-only", isLike);
+        if (rowEl) {
+          rowEl.dataset.text = data.text || "";
+          rowEl.dataset.myReaction = (data.reacciones && data.reacciones[currentUserKey]) || "";
 
-          let textSpan = msgEl.querySelector(".msg-text");
-          if (data.text) {
-            if (!textSpan) {
-              textSpan = document.createElement("span");
-              textSpan.className = "msg-text";
-              msgEl.appendChild(textSpan);
+          const msgEl = rowEl.querySelector(".msg");
+          if (msgEl) {
+            const isLike = !data.imageData && !data.videoData && !data.audioData && data.text === "👍";
+            msgEl.classList.toggle("like-only", isLike);
+            msgEl.classList.toggle("unread-msg", isMessageUnreadForMe(data));
+
+            let textSpan = msgEl.querySelector(".msg-text");
+            if (data.text) {
+              if (!textSpan) {
+                textSpan = document.createElement("span");
+                textSpan.className = "msg-text";
+                msgEl.appendChild(textSpan);
+              }
+              textSpan.textContent = data.text;
+            } else if (textSpan) {
+              textSpan.remove();
             }
-            textSpan.textContent = data.text;
-          } else if (textSpan) {
-            textSpan.remove();
           }
-        }
 
-        const timeEl = rowEl.querySelector(".msg-time");
-        if (timeEl && data.timestamp) {
-          timeEl.textContent = formatTimeLabel(data);
-        }
+          const timeEl = rowEl.querySelector(".msg-time");
+          if (timeEl && data.timestamp) {
+            renderTimeElContent(timeEl, data);
+          }
 
-        const barEl = rowEl.querySelector(".reactions-bar");
-        if (barEl) renderReactions(barEl, data.reacciones);
+          const barEl = rowEl.querySelector(".reactions-bar");
+          if (barEl) renderReactions(barEl, data.reacciones);
+        }
 
         const lastRow = messagesDiv.lastElementChild;
         if (lastRow && lastRow.dataset.msgId === snap.key) {
           updateWaPreview(data);
+        } else {
+          updateUnreadUI();
         }
       });
       unsubscribeRemoved = onChildRemoved(messagesRef, (snap) => {
+        messagesCache.delete(snap.key);
         if (editingMsgId === snap.key) cancelContextMode();
         const rowEl = messagesDiv.querySelector(`.msg-row[data-msg-id="${snap.key}"]`);
         if (rowEl) rowEl.remove();
+        updateUnreadUI();
       });
     });
 
     waLogoutBtn.addEventListener("click", () => {
       if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+      stopRecTimer();
       cleanupListeners();
       cancelContextMode();
       clearImagePreview();
+      clearVideoPreview();
       clearAudioPreview();
       closeNamesModal();
+      closeImageLightbox();
       passwordInput.value = "";
       showScreen("login");
     });
@@ -2016,9 +2565,24 @@
           });
           cancelContextMode();
           messageInput.focus();
+        } catch (err) {
+          console.error("Error editando mensaje:", err);
+          showToast("No se pudo editar");
         } finally {
           sendBtn.disabled = false;
         }
+        return;
+      }
+
+      if (pendingVideoData) {
+        await sendPendingVideo();
+        messageInput.focus();
+        return;
+      }
+
+      if (pendingAudioData) {
+        await sendPendingAudio();
+        messageInput.focus();
         return;
       }
 
@@ -2026,7 +2590,12 @@
       const text = hasImg ? typed : (typed || "👍");
       sendBtn.disabled = true;
       try {
-        const payload = { sender: currentUser, text, timestamp: Date.now() };
+        const payload = {
+          sender: currentUser,
+          text,
+          timestamp: Date.now(),
+          leidoPor: { [currentUserKey]: true }
+        };
         if (hasImg) payload.imageData = pendingImageData;
 
         const activeReply = replyingTo || (isInterleavedMode && lastOtherMessage ? lastOtherMessage : null);
@@ -2038,6 +2607,9 @@
         clearImagePreview();
         updateActionIcon();
         messageInput.focus();
+      } catch (err) {
+        console.error("Error enviando mensaje:", err);
+        showToast("No se pudo enviar el mensaje");
       } finally {
         sendBtn.disabled = false;
       }
