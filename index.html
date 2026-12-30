@@ -753,6 +753,14 @@
       padding: 2px 4px;
     }
 
+    .msg.deleted-all {
+      background: rgba(25, 29, 40, 0.42) !important;
+      border: 1px dashed rgba(255, 255, 255, 0.26) !important;
+      color: rgba(235, 240, 248, 0.78) !important;
+      font-style: italic;
+      font-size: 0.82rem;
+    }
+
     .interleaved-tag {
       font-size: 0.64rem;
       color: #9ef3ff;
@@ -843,7 +851,7 @@
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 16px;
       padding: 8px;
-      min-width: 168px;
+      min-width: 184px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
       z-index: 26;
     }
@@ -1354,7 +1362,7 @@
     const ALLOWED_USERS = ["emerson", "nicole"];
     const SECRET_PASSWORD = "Nicole";
     const REACTION_EMOJIS = ["❤️", "🥰", "🥵", "😘", "🤣", "😆", "😮", "😢", "👍"];
-    const MAX_SHORT_VIDEO_BYTES = 1500000; // ~1.5 MB para videos cortos directos
+    const MAX_SHORT_VIDEO_BYTES = 1500000;
 
     const THEMES = {
       messenger: { grad: "linear-gradient(135deg, #0084ff, #a033ff)", icon: "#00b2ff" },
@@ -1474,7 +1482,7 @@
     }
 
     function isMessageUnreadForMe(data) {
-      if (!data || !currentUserKey) return false;
+      if (!data || !currentUserKey || data.deletedForAll) return false;
       const isMine = normalizeName(data.sender) === currentUserKey;
       if (isMine) return false;
       return !(data.leidoPor && data.leidoPor[currentUserKey]);
@@ -1618,6 +1626,32 @@
         localStorage.setItem(
           getNamesStorageKey(roomKey, userKey),
           JSON.stringify({ mine, partner })
+        );
+      } catch (_) {}
+    }
+
+    function getHiddenMsgsKey(roomKey, userKey) {
+      return `hunter_hidden_${roomKey}_${userKey}`;
+    }
+
+    function getHiddenMsgsSet(roomKey, userKey) {
+      try {
+        const raw = localStorage.getItem(getHiddenMsgsKey(roomKey, userKey));
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    function hideMessageForMe(msgId) {
+      if (!currentRoomKey || !currentUserKey || !msgId) return;
+      const setIds = getHiddenMsgsSet(currentRoomKey, currentUserKey);
+      setIds.add(msgId);
+      try {
+        localStorage.setItem(
+          getHiddenMsgsKey(currentRoomKey, currentUserKey),
+          JSON.stringify(Array.from(setIds))
         );
       } catch (_) {}
     }
@@ -2114,12 +2148,18 @@
       });
     }
 
+    function getDeletedForAllText(data, isMine) {
+      const actor = isMine ? "Tú" : (partnerDisplayName || data.deletedBy || data.sender || "Esta persona");
+      return `🚫 ${actor} eliminó este mensaje para todos`;
+    }
+
     function formatTimeLabel(data) {
       if (!data.timestamp) return "";
       const base = new Date(data.timestamp).toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit"
       });
+      if (data.deletedForAll) return `${base} • eliminado`;
       return data.edited ? `${base} • editado` : base;
     }
 
@@ -2143,16 +2183,21 @@
       const isMine = normalizeName(data.sender) === currentUserKey;
       const who = isMine ? (myDisplayName || "Tú") : (partnerDisplayName || data.sender || "Chat");
       let txt = data.text || "";
-      if (data.videoData) {
-        txt = data.text ? `🎬 ${data.text}` : "🎬 Video";
-      } else if (data.audioData) {
-        txt = data.text
-          ? `🎤 ${data.text}`
-          : (data.audioDuration ? `🎤 Nota de voz (${formatDuration(data.audioDuration)})` : "🎵 Audio");
-      } else if (data.imageData) {
-        txt = data.text ? `📷 ${data.text}` : "📷 Foto";
+      if (data.deletedForAll) {
+        txt = isMine ? "Eliminó este mensaje para todos" : `${who} eliminó este mensaje para todos`;
+        waLastPreview.textContent = txt;
+      } else {
+        if (data.videoData) {
+          txt = data.text ? `🎬 ${data.text}` : "🎬 Video";
+        } else if (data.audioData) {
+          txt = data.text
+            ? `🎤 ${data.text}`
+            : (data.audioDuration ? `🎤 Nota de voz (${formatDuration(data.audioDuration)})` : "🎵 Audio");
+        } else if (data.imageData) {
+          txt = data.text ? `📷 ${data.text}` : "📷 Foto";
+        }
+        waLastPreview.textContent = `${who}: ${txt}`;
       }
-      waLastPreview.textContent = `${who}: ${txt}`;
       if (data.timestamp) {
         waLastTime.textContent = new Date(data.timestamp).toLocaleTimeString([], {
           hour: "2-digit",
@@ -2163,7 +2208,8 @@
     }
 
     function appendMessage(msgId, data) {
-      if (!data || (!data.text && !data.imageData && !data.videoData && !data.audioData)) return;
+      if (!data || (!data.deletedForAll && !data.text && !data.imageData && !data.videoData && !data.audioData)) return;
+      if (msgId && getHiddenMsgsSet(currentRoomKey, currentUserKey).has(msgId)) return;
       if (msgId) messagesCache.set(msgId, data);
 
       if (isChatVisible() && isMessageUnreadForMe(data)) {
@@ -2211,7 +2257,9 @@
       const actionsEl = document.createElement("div");
       actionsEl.className = "msg-menu-actions";
 
-      if (data.imageData) {
+      const isDeletedAll = Boolean(data.deletedForAll);
+
+      if (!isDeletedAll && data.imageData) {
         const fileName = `hunter-img-${data.timestamp || Date.now()}.jpg`;
 
         const viewImgBtn = document.createElement("button");
@@ -2237,7 +2285,7 @@
         actionsEl.appendChild(dlImgBtn);
       }
 
-      if (isMine && msgId && !data.imageData && !data.videoData && !data.audioData) {
+      if (!isDeletedAll && isMine && msgId && !data.imageData && !data.videoData && !data.audioData) {
         const editBtn = document.createElement("button");
         editBtn.type = "button";
         editBtn.className = "msg-menu-btn";
@@ -2250,151 +2298,196 @@
         actionsEl.appendChild(editBtn);
       }
 
-      if (isMine && msgId) {
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "msg-menu-btn danger";
-        delBtn.innerHTML = '<span>Eliminar</span><span>🗑️</span>';
-        delBtn.addEventListener("click", async (e) => {
+      if (msgId) {
+        const delForMeBtn = document.createElement("button");
+        delForMeBtn.type = "button";
+        delForMeBtn.className = "msg-menu-btn";
+        delForMeBtn.innerHTML = '<span>Eliminar para mí</span><span>🙈</span>';
+        delForMeBtn.addEventListener("click", (e) => {
           e.stopPropagation();
           wrapEl.classList.remove("show-picker");
           if (editingMsgId === msgId) cancelContextMode();
-          await remove(ref(db, `salas/${currentRoomKey}/mensajes/${msgId}`));
+          hideMessageForMe(msgId);
+          rowEl.remove();
+          messagesCache.delete(msgId);
+          updateUnreadUI();
+          showToast("Eliminado para ti");
         });
-        actionsEl.appendChild(delBtn);
+        actionsEl.appendChild(delForMeBtn);
       }
 
-      const copyBtn = document.createElement("button");
-      copyBtn.type = "button";
-      copyBtn.className = "msg-menu-btn";
-      copyBtn.innerHTML = '<span>Copiar</span><span>📋</span>';
-      copyBtn.addEventListener("click", async (e) => {
-        e.stopPropagation();
-        wrapEl.classList.remove("show-picker");
-        const toCopy = rowEl.dataset.text || (data.videoData ? "[Video]" : (data.audioData ? "[Nota de voz]" : (data.imageData ? "[Imagen]" : "")));
-        try {
-          await navigator.clipboard.writeText(toCopy);
-          showToast("Mensaje copiado");
-        } catch (_) {
-          showToast("No se pudo copiar");
-        }
-      });
-      actionsEl.appendChild(copyBtn);
+      if (!isDeletedAll && isMine && msgId) {
+        const delForAllBtn = document.createElement("button");
+        delForAllBtn.type = "button";
+        delForAllBtn.className = "msg-menu-btn danger";
+        delForAllBtn.innerHTML = '<span>Eliminar para todos</span><span>🗑️</span>';
+        delForAllBtn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          wrapEl.classList.remove("show-picker");
+          if (!confirm("¿Eliminar este mensaje para todos?")) return;
+          if (editingMsgId === msgId) cancelContextMode();
+          try {
+            await update(ref(db, `salas/${currentRoomKey}/mensajes/${msgId}`), {
+              deletedForAll: true,
+              deletedBy: currentUser,
+              deletedAt: Date.now(),
+              text: "",
+              imageData: null,
+              videoData: null,
+              audioData: null,
+              reacciones: null
+            });
+            showToast("Eliminado para todos");
+          } catch (err) {
+            console.error("Error eliminando para todos:", err);
+            showToast("No se pudo eliminar para todos");
+          }
+        });
+        actionsEl.appendChild(delForAllBtn);
+      }
 
-      const replyBtn = document.createElement("button");
-      replyBtn.type = "button";
-      replyBtn.className = "msg-menu-btn";
-      replyBtn.innerHTML = '<span>Responder</span><span>↩</span>';
-      replyBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        wrapEl.classList.remove("show-picker");
-        const snippet = rowEl.dataset.text || (data.videoData ? "🎬 Video" : (data.audioData ? "🎤 Nota de voz" : (data.imageData ? "📷 Foto" : "")));
-        startReplyMode(msgId, rowEl.dataset.author || authorLabel, snippet);
-      });
-      actionsEl.appendChild(replyBtn);
+      if (!isDeletedAll) {
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "msg-menu-btn";
+        copyBtn.innerHTML = '<span>Copiar</span><span>📋</span>';
+        copyBtn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          wrapEl.classList.remove("show-picker");
+          const toCopy = rowEl.dataset.text || (data.videoData ? "[Video]" : (data.audioData ? "[Nota de voz]" : (data.imageData ? "[Imagen]" : "")));
+          try {
+            await navigator.clipboard.writeText(toCopy);
+            showToast("Mensaje copiado");
+          } catch (_) {
+            showToast("No se pudo copiar");
+          }
+        });
+        actionsEl.appendChild(copyBtn);
+
+        const replyBtn = document.createElement("button");
+        replyBtn.type = "button";
+        replyBtn.className = "msg-menu-btn";
+        replyBtn.innerHTML = '<span>Responder</span><span>↩</span>';
+        replyBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          wrapEl.classList.remove("show-picker");
+          const snippet = rowEl.dataset.text || (data.videoData ? "🎬 Video" : (data.audioData ? "🎤 Nota de voz" : (data.imageData ? "📷 Foto" : "")));
+          startReplyMode(msgId, rowEl.dataset.author || authorLabel, snippet);
+        });
+        actionsEl.appendChild(replyBtn);
+      }
 
       popoverEl.appendChild(actionsEl);
 
-      const pickerEl = document.createElement("div");
-      pickerEl.className = "reaction-picker";
-      REACTION_EMOJIS.forEach((emoji) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "reaction-option";
-        btn.textContent = emoji;
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          wrapEl.classList.remove("show-picker");
-          const currentMine = rowEl.dataset.myReaction || "";
-          const nextVal = currentMine === emoji ? null : emoji;
-          set(ref(db, `salas/${currentRoomKey}/mensajes/${msgId}/reacciones/${currentUserKey}`), nextVal);
+      if (!isDeletedAll) {
+        const pickerEl = document.createElement("div");
+        pickerEl.className = "reaction-picker";
+        REACTION_EMOJIS.forEach((emoji) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "reaction-option";
+          btn.textContent = emoji;
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            wrapEl.classList.remove("show-picker");
+            const currentMine = rowEl.dataset.myReaction || "";
+            const nextVal = currentMine === emoji ? null : emoji;
+            set(ref(db, `salas/${currentRoomKey}/mensajes/${msgId}/reacciones/${currentUserKey}`), nextVal);
+          });
+          pickerEl.appendChild(btn);
         });
-        pickerEl.appendChild(btn);
-      });
-      popoverEl.appendChild(pickerEl);
+        popoverEl.appendChild(pickerEl);
+      }
       wrapEl.appendChild(popoverEl);
 
       const msgEl = document.createElement("div");
-      const isLike = !data.imageData && !data.videoData && !data.audioData && data.text === "👍";
-      msgEl.className = `msg ${isMine ? "mine" : "theirs"}${isLike ? " like-only" : ""}${isUnread ? " unread-msg" : ""}`;
+      const isLike = !isDeletedAll && !data.imageData && !data.videoData && !data.audioData && data.text === "👍";
+      msgEl.className = `msg ${isMine ? "mine" : "theirs"}${isLike ? " like-only" : ""}${isUnread ? " unread-msg" : ""}${isDeletedAll ? " deleted-all" : ""}`;
 
-      if (data.interleaved) {
-        const tagEl = document.createElement("div");
-        tagEl.className = "interleaved-tag";
-        tagEl.textContent = "⇄ intercalado";
-        msgEl.appendChild(tagEl);
-      }
-
-      if (data.replyTo && (data.replyTo.text || data.replyTo.author)) {
-        const quoteEl = document.createElement("div");
-        quoteEl.className = "reply-quote";
-        quoteEl.innerHTML = `
-          <div class="reply-quote-author">${data.replyTo.author || "Mensaje"}</div>
-          <div class="reply-quote-text">${data.replyTo.text || ""}</div>
-        `;
-        quoteEl.addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (!data.replyTo.id) return;
-          const targetRow = messagesDiv.querySelector(`.msg-row[data-msg-id="${data.replyTo.id}"]`);
-          if (targetRow) {
-            targetRow.scrollIntoView({ behavior: "smooth", block: "center" });
-            targetRow.classList.add("highlight-reply");
-            setTimeout(() => targetRow.classList.remove("highlight-reply"), 1100);
-          }
-        });
-        msgEl.appendChild(quoteEl);
-      }
-
-      if (data.imageData) {
-        const imgEl = document.createElement("img");
-        imgEl.className = "msg-img";
-        imgEl.src = data.imageData;
-        imgEl.title = "Toca para ver en pantalla completa";
-        imgEl.addEventListener("click", (e) => {
-          e.stopPropagation();
-          openImageLightbox(data.imageData, `hunter-img-${data.timestamp || Date.now()}.jpg`);
-        });
-        msgEl.appendChild(imgEl);
-      }
-      if (data.videoData) {
-        const videoEl = document.createElement("video");
-        videoEl.className = "msg-video";
-        videoEl.controls = true;
-        videoEl.preload = "metadata";
-        videoEl.playsInline = true;
-        videoEl.src = data.videoData;
-        videoEl.addEventListener("click", (e) => e.stopPropagation());
-        videoEl.addEventListener("play", () => pauseOtherMedia(videoEl));
-        msgEl.appendChild(videoEl);
-      }
-      if (data.audioData) {
-        const audioWrap = document.createElement("div");
-        audioWrap.className = "msg-audio-wrap";
-
-        const audioEl = document.createElement("audio");
-        audioEl.className = "msg-audio";
-        audioEl.controls = true;
-        audioEl.preload = "metadata";
-        audioEl.playsInline = true;
-        audioEl.src = data.audioData;
-        audioEl.addEventListener("click", (e) => e.stopPropagation());
-        audioEl.addEventListener("play", () => pauseOtherMedia(audioEl));
-        audioWrap.appendChild(audioEl);
-
-        const metaEl = document.createElement("div");
-        metaEl.className = "msg-audio-meta";
-        metaEl.textContent = data.audioDuration
-          ? `🎤 Nota de voz • ${formatDuration(data.audioDuration)}`
-          : "🎵 Audio";
-        audioWrap.appendChild(metaEl);
-
-        msgEl.appendChild(audioWrap);
-      }
-      if (data.text) {
+      if (isDeletedAll) {
         const span = document.createElement("span");
         span.className = "msg-text";
-        span.textContent = data.text;
+        span.textContent = getDeletedForAllText(data, isMine);
         msgEl.appendChild(span);
+      } else {
+        if (data.interleaved) {
+          const tagEl = document.createElement("div");
+          tagEl.className = "interleaved-tag";
+          tagEl.textContent = "⇄ intercalado";
+          msgEl.appendChild(tagEl);
+        }
+
+        if (data.replyTo && (data.replyTo.text || data.replyTo.author)) {
+          const quoteEl = document.createElement("div");
+          quoteEl.className = "reply-quote";
+          quoteEl.innerHTML = `
+            <div class="reply-quote-author">${data.replyTo.author || "Mensaje"}</div>
+            <div class="reply-quote-text">${data.replyTo.text || ""}</div>
+          `;
+          quoteEl.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!data.replyTo.id) return;
+            const targetRow = messagesDiv.querySelector(`.msg-row[data-msg-id="${data.replyTo.id}"]`);
+            if (targetRow) {
+              targetRow.scrollIntoView({ behavior: "smooth", block: "center" });
+              targetRow.classList.add("highlight-reply");
+              setTimeout(() => targetRow.classList.remove("highlight-reply"), 1100);
+            }
+          });
+          msgEl.appendChild(quoteEl);
+        }
+
+        if (data.imageData) {
+          const imgEl = document.createElement("img");
+          imgEl.className = "msg-img";
+          imgEl.src = data.imageData;
+          imgEl.title = "Toca para ver en pantalla completa";
+          imgEl.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openImageLightbox(data.imageData, `hunter-img-${data.timestamp || Date.now()}.jpg`);
+          });
+          msgEl.appendChild(imgEl);
+        }
+        if (data.videoData) {
+          const videoEl = document.createElement("video");
+          videoEl.className = "msg-video";
+          videoEl.controls = true;
+          videoEl.preload = "metadata";
+          videoEl.playsInline = true;
+          videoEl.src = data.videoData;
+          videoEl.addEventListener("click", (e) => e.stopPropagation());
+          videoEl.addEventListener("play", () => pauseOtherMedia(videoEl));
+          msgEl.appendChild(videoEl);
+        }
+        if (data.audioData) {
+          const audioWrap = document.createElement("div");
+          audioWrap.className = "msg-audio-wrap";
+
+          const audioEl = document.createElement("audio");
+          audioEl.className = "msg-audio";
+          audioEl.controls = true;
+          audioEl.preload = "metadata";
+          audioEl.playsInline = true;
+          audioEl.src = data.audioData;
+          audioEl.addEventListener("click", (e) => e.stopPropagation());
+          audioEl.addEventListener("play", () => pauseOtherMedia(audioEl));
+          audioWrap.appendChild(audioEl);
+
+          const metaEl = document.createElement("div");
+          metaEl.className = "msg-audio-meta";
+          metaEl.textContent = data.audioDuration
+            ? `🎤 Nota de voz • ${formatDuration(data.audioDuration)}`
+            : "🎵 Audio";
+          audioWrap.appendChild(metaEl);
+
+          msgEl.appendChild(audioWrap);
+        }
+        if (data.text) {
+          const span = document.createElement("span");
+          span.className = "msg-text";
+          span.textContent = data.text;
+          msgEl.appendChild(span);
+        }
       }
 
       msgEl.addEventListener("click", (e) => {
@@ -2408,7 +2501,7 @@
       const reactionsBar = document.createElement("div");
       reactionsBar.className = "reactions-bar";
       rowEl.dataset.myReaction = (data.reacciones && data.reacciones[currentUserKey]) || "";
-      renderReactions(reactionsBar, data.reacciones);
+      if (!isDeletedAll) renderReactions(reactionsBar, data.reacciones);
       wrapEl.appendChild(reactionsBar);
 
       if (data.timestamp) {
@@ -2488,23 +2581,50 @@
         if (rowEl) {
           rowEl.dataset.text = data.text || "";
           rowEl.dataset.myReaction = (data.reacciones && data.reacciones[currentUserKey]) || "";
+          const isMineRow = rowEl.classList.contains("mine");
+          const isDeletedAllRow = Boolean(data.deletedForAll);
 
           const msgEl = rowEl.querySelector(".msg");
           if (msgEl) {
-            const isLike = !data.imageData && !data.videoData && !data.audioData && data.text === "👍";
+            const isLike = !isDeletedAllRow && !data.imageData && !data.videoData && !data.audioData && data.text === "👍";
             msgEl.classList.toggle("like-only", isLike);
             msgEl.classList.toggle("unread-msg", isMessageUnreadForMe(data));
+            msgEl.classList.toggle("deleted-all", isDeletedAllRow);
 
-            let textSpan = msgEl.querySelector(".msg-text");
-            if (data.text) {
+            if (isDeletedAllRow) {
+              msgEl.querySelectorAll(".msg-img, .msg-video, .msg-audio-wrap, .reply-quote, .interleaved-tag").forEach((n) => n.remove());
+              let textSpan = msgEl.querySelector(".msg-text");
               if (!textSpan) {
                 textSpan = document.createElement("span");
                 textSpan.className = "msg-text";
                 msgEl.appendChild(textSpan);
               }
-              textSpan.textContent = data.text;
-            } else if (textSpan) {
-              textSpan.remove();
+              textSpan.textContent = getDeletedForAllText(data, isMineRow);
+            } else {
+              let textSpan = msgEl.querySelector(".msg-text");
+              if (data.text) {
+                if (!textSpan) {
+                  textSpan = document.createElement("span");
+                  textSpan.className = "msg-text";
+                  msgEl.appendChild(textSpan);
+                }
+                textSpan.textContent = data.text;
+              } else if (textSpan) {
+                textSpan.remove();
+              }
+            }
+          }
+
+          if (isDeletedAllRow) {
+            const wrapEl = rowEl.querySelector(".msg-bubble-wrap");
+            if (wrapEl) wrapEl.classList.remove("show-picker");
+            const pickerEl = rowEl.querySelector(".reaction-picker");
+            if (pickerEl) pickerEl.remove();
+            const actionsEl = rowEl.querySelector(".msg-menu-actions");
+            if (actionsEl) {
+              actionsEl.querySelectorAll(".msg-menu-btn").forEach((btn) => {
+                if (!btn.textContent.includes("Eliminar para mí")) btn.remove();
+              });
             }
           }
 
@@ -2514,7 +2634,10 @@
           }
 
           const barEl = rowEl.querySelector(".reactions-bar");
-          if (barEl) renderReactions(barEl, data.reacciones);
+          if (barEl) {
+            if (isDeletedAllRow) barEl.innerHTML = "";
+            else renderReactions(barEl, data.reacciones);
+          }
         }
 
         const lastRow = messagesDiv.lastElementChild;
